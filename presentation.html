@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLC Wound Analyzer — AI-Powered Medico-Legal Documentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #0F172A;
+            --secondary: #1E293B;
+            --accent: #0D9488;
+            --accent-light: #2DD4BF;
+            --blue: #1A6B8A;
+            --blue-light: #38BDF8;
+            --text: #F8FAFC;
+            --text-muted: #94A3B8;
+            --surface: #1E293B;
+            --green: #22c55e;
+            --red: #ef4444;
+            --yellow: #eab308;
+            --purple: #a78bfa;
+        }
+
+        html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .slide {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 80px;
+            scroll-snap-align: start;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 50% 50%, rgba(13, 148, 136, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 40px;
+            right: 60px;
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(48px, 8vw, 96px);
+            font-weight: 500;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--text) 0%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 5vw, 64px);
+            font-weight: 500;
+            letter-spacing: -1px;
+            margin-bottom: 40px;
+            color: var(--text);
+        }
+
+        h3 {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        p {
+            font-size: clamp(18px, 2vw, 24px);
+            color: var(--text-muted);
+            max-width: 800px;
+            font-weight: 300;
+        }
+
+        .large-text { font-size: clamp(24px, 3vw, 36px); line-height: 1.4; }
+
+        .title-slide {
+            text-align: center;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        .title-slide h1 { font-size: clamp(52px, 10vw, 120px); margin-bottom: 16px; }
+
+        .tagline {
+            font-size: clamp(20px, 2.5vw, 32px);
+            color: var(--text-muted);
+            font-weight: 300;
+            font-style: italic;
+            margin-bottom: 60px;
+        }
+
+        .brand-bar { display: flex; align-items: center; gap: 24px; margin-top: 40px; }
+        .brand-bar span { font-size: 14px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; }
+        .divider { width: 60px; height: 1px; background: var(--text-muted); opacity: 0.3; }
+
+        .stat-container { display: flex; gap: 80px; margin-top: 60px; }
+        .stat { text-align: center; }
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(48px, 6vw, 80px);
+            font-weight: 400;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+        .stat-label { font-size: 14px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; }
+
+        .card-glass {
+            padding: 32px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .card-glass:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(13, 148, 136, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .steps { display: flex; gap: 40px; margin-top: 60px; max-width: 1200px; }
+        .step {
+            flex: 1; text-align: center; padding: 40px 30px;
+            background: rgba(255, 255, 255, 0.02); border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.3s ease;
+        }
+        .step:hover { background: rgba(255, 255, 255, 0.04); border-color: rgba(13, 148, 136, 0.2); transform: translateY(-4px); }
+        .step-number {
+            width: 48px; height: 48px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: white; font-weight: 700; font-size: 20px;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;
+        }
+        .step h4 { font-size: 20px; font-weight: 600; margin-bottom: 12px; color: var(--text); }
+        .step p { font-size: 15px; color: var(--text-muted); }
+
+        .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 60px; max-width: 1100px; }
+        .feature-card {
+            padding: 32px; background: rgba(255, 255, 255, 0.02); border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.3s ease;
+        }
+        .feature-card:hover { background: rgba(255, 255, 255, 0.04); border-color: rgba(13, 148, 136, 0.3); }
+        .feature-card .icon-wrap { margin-bottom: 16px; }
+        .feature-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+        .feature-card p { font-size: 14px; color: var(--text-muted); }
+
+        .tech-stack { display: flex; gap: 40px; margin-top: 60px; max-width: 1200px; }
+        .tech-column {
+            flex: 1; padding: 36px; background: rgba(255, 255, 255, 0.02);
+            border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .tech-column h4 {
+            font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 24px; padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .tech-item { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .tech-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+        .tech-item span { font-size: 16px; color: var(--text); }
+
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; max-width: 1200px; width: 100%; }
+        .col-content { text-align: left; }
+        .col-content h2 { text-align: left; }
+        .col-content p { text-align: left; }
+
+        .quote-slide { text-align: center; }
+        .quote {
+            font-family: 'Playfair Display', serif; font-size: clamp(28px, 4vw, 48px);
+            font-weight: 400; font-style: italic; color: var(--text);
+            max-width: 900px; line-height: 1.5; position: relative;
+        }
+        .quote::before {
+            content: '\201C'; font-size: 120px; color: var(--accent); opacity: 0.3;
+            position: absolute; top: -40px; left: -40px; font-family: 'Playfair Display', serif;
+        }
+
+        .problems { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; margin-top: 60px; max-width: 1000px; }
+        .problem-item { display: flex; align-items: flex-start; gap: 20px; }
+        .problem-icon {
+            width: 52px; height: 52px; border-radius: 14px;
+            background: rgba(13, 148, 136, 0.1); display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0;
+        }
+        .problem-content h4 { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+        .problem-content p { font-size: 16px; color: var(--text-muted); }
+
+        .insight-tag {
+            display: inline-block; padding: 4px 12px;
+            background: rgba(13, 148, 136, 0.15); color: var(--accent-light);
+            font-size: 11px; font-weight: 600; letter-spacing: 1px;
+            text-transform: uppercase; border-radius: 20px; margin-bottom: 12px;
+        }
+        .insight-tag.blue { background: rgba(56, 189, 248, 0.15); color: var(--blue-light); }
+        .insight-tag.purple { background: rgba(167, 139, 250, 0.15); color: var(--purple); }
+        .insight-tag.red { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+        .insight-tag.green { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+        .insight-tag.yellow { background: rgba(234, 179, 8, 0.15); color: var(--yellow); }
+
+        .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 60px; max-width: 1100px; }
+        .rec-col h4 {
+            font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 24px; padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .rec-item {
+            padding: 20px 24px; background: rgba(255, 255, 255, 0.02); border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05); margin-bottom: 16px;
+            border-left: 3px solid var(--accent);
+        }
+        .rec-item.blue-border { border-left-color: var(--blue-light); }
+        .rec-item strong { font-size: 16px; display: block; margin-bottom: 6px; color: var(--text); }
+        .rec-item p { font-size: 14px; color: var(--text-muted); margin: 0; }
+
+        .robust-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+            margin-top: 40px; max-width: 1000px;
+        }
+        .robust-card {
+            text-align: center; padding: 28px 16px; background: rgba(255,255,255,0.02);
+            border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .robust-card .rc-val { font-family: 'Playfair Display', serif; font-size: 36px; color: var(--accent); margin-bottom: 8px; }
+        .robust-card .rc-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        .cta-slide { text-align: center; background: linear-gradient(180deg, var(--secondary) 0%, var(--primary) 100%); }
+        .cta-items { display: flex; gap: 60px; margin-top: 60px; }
+        .cta-item { display: flex; align-items: center; gap: 16px; }
+        .cta-icon {
+            width: 56px; height: 56px; border-radius: 16px;
+            background: rgba(13, 148, 136, 0.15); display: flex;
+            align-items: center; justify-content: center;
+        }
+        .cta-item span { font-size: 18px; color: var(--text); }
+
+        .workflow { display: flex; align-items: center; gap: 0; margin-top: 60px; max-width: 1200px; }
+        .workflow-step {
+            flex: 1; text-align: center; padding: 32px 20px;
+            background: rgba(255, 255, 255, 0.02); border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.3s ease;
+        }
+        .workflow-step:hover { background: rgba(255, 255, 255, 0.04); transform: translateY(-4px); }
+        .workflow-step .icon-wrap { margin-bottom: 16px; display: flex; justify-content: center; }
+        .workflow-step h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+        .workflow-step p { font-size: 13px; color: var(--text-muted); }
+        .workflow-arrow { padding: 0 8px; flex-shrink: 0; }
+
+        .ipc-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 20px; }
+        .ipc-table th {
+            text-align: left; padding: 12px 16px; font-size: 11px; font-weight: 600;
+            letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .ipc-table td { padding: 10px 16px; color: var(--text-muted); border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+        .ipc-table tr:hover td { color: var(--text); }
+
+        .ai-card {
+            padding: 24px; background: rgba(255, 255, 255, 0.02); border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05); margin-bottom: 16px;
+        }
+        .ai-card .ai-label {
+            font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+            text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+        }
+        .ai-card .ai-value { font-size: 18px; font-weight: 500; color: var(--text); }
+
+        .confidence-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+        .confidence-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-light)); }
+
+        .anatomy-box {
+            width: 100%; max-width: 400px; aspect-ratio: 3/4;
+            background: rgba(255,255,255,0.02); border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.05); position: relative; overflow: hidden;
+        }
+        .anatomy-grid {
+            position: absolute; inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        .anatomy-figure { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+        .anatomy-figure svg { width: 60%; height: 80%; opacity: 0.15; }
+
+        .wound-marker {
+            position: absolute; width: 28px; height: 28px; border-radius: 50%;
+            background: rgba(239, 68, 68, 0.3); border: 2px solid var(--red);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 700; color: var(--red);
+            animation: pulse-marker 2s infinite;
+        }
+
+        /* Wound type cards */
+        .wound-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 50px; max-width: 1000px; }
+        .wound-card {
+            padding: 28px; text-align: center; background: rgba(255,255,255,0.02);
+            border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); transition: all 0.3s ease;
+        }
+        .wound-card:hover { background: rgba(255,255,255,0.04); transform: translateY(-4px); }
+        .wound-card .icon-wrap { margin-bottom: 16px; display: flex; justify-content: center; }
+        .wound-card h4 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+        .wound-card p { font-size: 13px; color: var(--text-muted); }
+
+        /* Before/after compare */
+        .compare-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 40px; align-items: stretch; margin-top: 60px; max-width: 1000px; }
+        .compare-card {
+            padding: 36px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .compare-card.before { background: rgba(239,68,68,0.04); border-color: rgba(239,68,68,0.15); }
+        .compare-card.after { background: rgba(13,148,136,0.04); border-color: rgba(13,148,136,0.15); }
+        .compare-card h4 { font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 24px; }
+        .compare-card.before h4 { color: var(--red); }
+        .compare-card.after h4 { color: var(--accent); }
+        .compare-item { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .compare-item span { font-size: 15px; color: var(--text-muted); }
+        .compare-vs {
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Playfair Display', serif; font-size: 28px; color: var(--text-muted); opacity: 0.4;
+        }
+
+        /* Color palette display */
+        .palette-row { display: flex; gap: 16px; margin-top: 24px; flex-wrap: wrap; }
+        .palette-swatch {
+            width: 80px; text-align: center;
+        }
+        .palette-swatch .swatch-box {
+            width: 80px; height: 48px; border-radius: 12px; margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .palette-swatch .swatch-name { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Data flow pipeline */
+        .pipeline { display: flex; align-items: center; margin-top: 50px; max-width: 1200px; width: 100%; }
+        .pipeline-node {
+            flex: 1; padding: 20px 16px; text-align: center;
+            background: rgba(255,255,255,0.02); border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .pipeline-node h4 { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 8px; }
+        .pipeline-node p { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+        .pipeline-arrow { padding: 0 6px; flex-shrink: 0; }
+
+        .nav-dots {
+            position: fixed; right: 30px; top: 50%; transform: translateY(-50%);
+            display: flex; flex-direction: column; gap: 8px; z-index: 100;
+        }
+        .nav-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.15);
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .nav-dot:hover { background: rgba(255,255,255,0.4); }
+        .nav-dot.active { background: var(--accent); transform: scale(1.3); }
+
+        /* =================== SVG ANIMATIONS =================== */
+        @keyframes pulse-marker { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.3)} 50%{box-shadow:0 0 0 8px rgba(239,68,68,0)} }
+        @keyframes rotate-hand { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+        @keyframes pulse-glow { 0%,100%{opacity:0.4} 50%{opacity:1} }
+        @keyframes draw-line { from{stroke-dashoffset:100} to{stroke-dashoffset:0} }
+        @keyframes sway { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)} }
+        @keyframes float-up { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+        @keyframes flash-blink { 0%,80%,100%{opacity:0} 85%,95%{opacity:1} }
+        @keyframes neural-pulse { 0%,100%{opacity:0.2;stroke-width:1} 50%{opacity:0.8;stroke-width:2} }
+        @keyframes scan-line { 0%{transform:translateY(-10px);opacity:0} 50%{opacity:1} 100%{transform:translateY(10px);opacity:0} }
+        @keyframes gear-spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+        @keyframes bar-grow { from{transform:scaleY(0)} to{transform:scaleY(1)} }
+        @keyframes check-draw { from{stroke-dashoffset:24} to{stroke-dashoffset:0} }
+        @keyframes blink-eye { 0%,42%,50%,100%{transform:scaleY(1)} 46%{transform:scaleY(0.1)} }
+        @keyframes heartbeat { 0%,40%,60%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+        @keyframes write-motion { 0%,100%{transform:translate(0,0) rotate(-30deg)} 50%{transform:translate(4px,2px) rotate(-30deg)} }
+        @keyframes flame-flicker { 0%,100%{transform:scaleY(1) scaleX(1)} 25%{transform:scaleY(1.08) scaleX(0.95)} 50%{transform:scaleY(0.95) scaleX(1.05)} 75%{transform:scaleY(1.05) scaleX(0.97)} }
+        @keyframes drip { 0%{transform:translateY(0);opacity:1} 100%{transform:translateY(6px);opacity:0} }
+        @keyframes ripple { 0%{r:3;opacity:0.6} 100%{r:8;opacity:0} }
+        @keyframes jag { 0%,100%{transform:translateX(0)} 50%{transform:translateX(1px)} }
+        @keyframes shield-glow { 0%,100%{filter:drop-shadow(0 0 2px rgba(13,148,136,0.2))} 50%{filter:drop-shadow(0 0 6px rgba(13,148,136,0.5))} }
+        @keyframes orbit { from{transform:rotate(0deg) translateX(12px) rotate(0deg)} to{transform:rotate(360deg) translateX(12px) rotate(-360deg)} }
+        @keyframes typing { 0%,100%{opacity:1} 50%{opacity:0} }
+        @keyframes data-flow { 0%{transform:translateY(-4px);opacity:0} 50%{opacity:1} 100%{transform:translateY(4px);opacity:0} }
+        @keyframes envelope-open { 0%,100%{transform:rotateX(0deg)} 50%{transform:rotateX(-30deg)} }
+        @keyframes globe-spin { from{stroke-dashoffset:0} to{stroke-dashoffset:50} }
+        @keyframes arrow-flow { from{stroke-dashoffset:20} to{stroke-dashoffset:0} }
+
+        .icon-wrap svg { display: block; }
+
+        @media (max-width: 1024px) {
+            .slide { padding: 40px; }
+            .problems, .feature-grid, .robust-grid, .wound-grid { grid-template-columns: 1fr; }
+            .steps, .tech-stack, .cta-items, .workflow, .pipeline { flex-direction: column; }
+            .two-col, .rec-grid, .compare-grid { grid-template-columns: 1fr; }
+            .stat-container { flex-direction: column; gap: 40px; }
+            .workflow-arrow, .pipeline-arrow { transform: rotate(90deg); }
+            .compare-vs { padding: 16px 0; }
+        }
+
+        @media print {
+            .slide { page-break-after: always; height: 100vh; }
+            .nav-dots { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="nav-dots" id="navDots"></div>
+
+<!-- ============================================================ -->
+<!-- SLIDE 01 : TITLE                                             -->
+<!-- ============================================================ -->
+<section class="slide title-slide" id="slide-0">
+    <div style="margin-bottom: 24px;">
+        <!-- Medical cross + stethoscope title icon -->
+        <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+            <rect x="28" y="12" width="16" height="48" rx="4" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.6">
+                <animate attributeName="opacity" values="0.4;0.8;0.4" dur="3s" repeatCount="indefinite"/>
+            </rect>
+            <rect x="12" y="28" width="48" height="16" rx="4" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.6">
+                <animate attributeName="opacity" values="0.4;0.8;0.4" dur="3s" repeatCount="indefinite"/>
+            </rect>
+            <circle cx="36" cy="36" r="30" fill="none" stroke="var(--accent-light)" stroke-width="1" stroke-dasharray="4 4" opacity="0.3">
+                <animateTransform attributeName="transform" type="rotate" from="0 36 36" to="360 36 36" dur="30s" repeatCount="indefinite"/>
+            </circle>
+        </svg>
+    </div>
+    <h3>iOS Application</h3>
+    <h1>MLC Wound Analyzer</h1>
+    <p class="tagline">AI-Powered Medico-Legal Certificate Generation</p>
+    <div class="brand-bar">
+        <span>SwiftUI</span>
+        <div class="divider"></div>
+        <span>Google Gemini</span>
+        <div class="divider"></div>
+        <span>Forensic Medicine</span>
+    </div>
+    <p style="margin-top: 48px; font-size: 16px; color: var(--text-muted); letter-spacing: 1px;">
+        <strong style="color: var(--text);">Madhav Dogra</strong> &nbsp;&bull;&nbsp; iOS &bull; Swift &bull; AI
+    </p>
+    <div class="slide-number">01</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 02 : THE PROBLEM                                       -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-1">
+    <h3>The Challenge</h3>
+    <h2>Manual MLC Documentation</h2>
+    <p class="large-text">Medico-Legal Certificates are critical legal documents, yet they are still created manually &mdash; leading to inconsistencies, delays, and incomplete forensic documentation.</p>
+
+    <div class="problems">
+        <div class="problem-item">
+            <div class="problem-icon">
+                <!-- Clock SVG -->
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <circle cx="14" cy="14" r="11" stroke="var(--accent-light)" stroke-width="1.5"/>
+                    <line x1="14" y1="14" x2="14" y2="8" stroke="var(--accent-light)" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="14" y1="14" x2="19" y2="14" stroke="var(--accent-light)" stroke-width="1.5" stroke-linecap="round">
+                        <animateTransform attributeName="transform" type="rotate" from="0 14 14" to="360 14 14" dur="4s" repeatCount="indefinite"/>
+                    </line>
+                    <circle cx="14" cy="14" r="1.5" fill="var(--accent-light)"/>
+                </svg>
+            </div>
+            <div class="problem-content">
+                <h4>Time-Intensive Process</h4>
+                <p>Doctors spend valuable time manually documenting wound characteristics instead of treating patients.</p>
+            </div>
+        </div>
+        <div class="problem-item">
+            <div class="problem-icon">
+                <!-- Warning triangle SVG -->
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <path d="M14 4L26 24H2L14 4Z" stroke="var(--accent-light)" stroke-width="1.5" stroke-linejoin="round" fill="none">
+                        <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" repeatCount="indefinite"/>
+                    </path>
+                    <line x1="14" y1="12" x2="14" y2="18" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="14" cy="21" r="1" fill="var(--accent-light)"/>
+                </svg>
+            </div>
+            <div class="problem-content">
+                <h4>Inconsistent Descriptions</h4>
+                <p>Wound documentation varies widely between physicians, affecting legal proceedings.</p>
+            </div>
+        </div>
+        <div class="problem-item">
+            <div class="problem-icon">
+                <!-- Scale / legal SVG -->
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <line x1="14" y1="4" x2="14" y2="24" stroke="var(--accent-light)" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="6" y1="8" x2="22" y2="8" stroke="var(--accent-light)" stroke-width="1.5" stroke-linecap="round">
+                        <animateTransform attributeName="transform" type="rotate" from="-3 14 8" to="3 14 8" dur="3s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1" values="-3 14 8;3 14 8;-3 14 8"/>
+                    </line>
+                    <path d="M4 8L6 16H2L4 8Z" stroke="var(--accent-light)" stroke-width="1" fill="none" transform="translate(2,0)"/>
+                    <path d="M4 8L6 16H2L4 8Z" stroke="var(--accent-light)" stroke-width="1" fill="none" transform="translate(16,0)"/>
+                    <line x1="10" y1="24" x2="18" y2="24" stroke="var(--accent-light)" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="problem-content">
+                <h4>IPC Classification Gaps</h4>
+                <p>Proper Indian Penal Code section mapping requires forensic expertise many ER doctors lack.</p>
+            </div>
+        </div>
+        <div class="problem-item">
+            <div class="problem-icon">
+                <!-- Paper stack SVG -->
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="5" y="5" width="16" height="20" rx="2" stroke="var(--accent-light)" stroke-width="1.2" opacity="0.3" transform="translate(2,-1)"/>
+                    <rect x="5" y="5" width="16" height="20" rx="2" stroke="var(--accent-light)" stroke-width="1.2" opacity="0.5" transform="translate(1,0)"/>
+                    <rect x="5" y="5" width="16" height="20" rx="2" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <line x1="8" y1="10" x2="18" y2="10" stroke="var(--accent-light)" stroke-width="1" opacity="0.5"/>
+                    <line x1="8" y1="13" x2="16" y2="13" stroke="var(--accent-light)" stroke-width="1" opacity="0.5"/>
+                    <line x1="8" y1="16" x2="14" y2="16" stroke="var(--accent-light)" stroke-width="1" opacity="0.5">
+                        <animate attributeName="opacity" values="0.2;0.6;0.2" dur="2.5s" repeatCount="indefinite"/>
+                    </line>
+                </svg>
+            </div>
+            <div class="problem-content">
+                <h4>Paper-Based Records</h4>
+                <p>Handwritten MLCs are hard to search, share, and preserve as legal evidence.</p>
+            </div>
+        </div>
+    </div>
+    <div class="slide-number">02</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 03 : THE SCALE                                         -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-2">
+    <h3>The Scale</h3>
+    <h2>Medico-Legal Cases in India</h2>
+    <p>Millions of medico-legal cases are registered annually across Indian hospitals. Each one demands accurate, timely documentation.</p>
+
+    <div class="stat-container">
+        <div class="stat">
+            <div class="stat-number">10M+</div>
+            <div class="stat-label">MLCs per Year</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number">70%</div>
+            <div class="stat-label">Still Handwritten</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number">45min</div>
+            <div class="stat-label">Avg. Documentation Time</div>
+        </div>
+    </div>
+
+    <div style="margin-top: 48px; padding: 20px 32px; background: rgba(239,68,68,0.06); border-radius: 16px; border: 1px solid rgba(239,68,68,0.12); max-width: 700px; text-align: center;">
+        <p style="font-size: 15px; margin: 0; color: var(--text-muted);">Incomplete or inaccurate MLCs can lead to <strong style="color: var(--red);">wrongful acquittals</strong> or <strong style="color: var(--red);">wrongful convictions</strong> in court.</p>
+    </div>
+    <div class="slide-number">03</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 04 : BEFORE VS AFTER                                   -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-3">
+    <h3>Transformation</h3>
+    <h2>Before &amp; After</h2>
+
+    <div class="compare-grid">
+        <div class="compare-card before">
+            <h4>Traditional Process</h4>
+            <div class="compare-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--red)" stroke-width="1.5"/><line x1="6" y1="6" x2="14" y2="14" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/><line x1="14" y1="6" x2="6" y2="14" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>Handwritten on paper forms</span>
+            </div>
+            <div class="compare-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--red)" stroke-width="1.5"/><line x1="6" y1="6" x2="14" y2="14" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/><line x1="14" y1="6" x2="6" y2="14" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>Subjective wound descriptions</span>
+            </div>
+            <div class="compare-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--red)" stroke-width="1.5"/><line x1="6" y1="6" x2="14" y2="14" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/><line x1="14" y1="6" x2="6" y2="14" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>Manual IPC classification</span>
+            </div>
+            <div class="compare-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--red)" stroke-width="1.5"/><line x1="6" y1="6" x2="14" y2="14" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/><line x1="14" y1="6" x2="6" y2="14" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>No image documentation standard</span>
+            </div>
+            <div class="compare-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--red)" stroke-width="1.5"/><line x1="6" y1="6" x2="14" y2="14" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/><line x1="14" y1="6" x2="6" y2="14" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>45+ minutes per case</span>
+            </div>
+        </div>
+        <div class="compare-vs">vs</div>
+        <div class="compare-card after">
+            <h4>With MLC Wound Analyzer</h4>
+            <div class="compare-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--accent)" stroke-width="1.5"/><polyline points="6,10 9,13 14,7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="stroke-dasharray" from="0 20" to="20 0" dur="1s" fill="freeze"/></polyline></svg>
+                <span>Digital PDF certificates</span>
+            </div>
+            <div class="compare-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--accent)" stroke-width="1.5"/><polyline points="6,10 9,13 14,7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>AI-standardized wound analysis</span>
+            </div>
+            <div class="compare-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--accent)" stroke-width="1.5"/><polyline points="6,10 9,13 14,7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Automatic IPC section mapping</span>
+            </div>
+            <div class="compare-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--accent)" stroke-width="1.5"/><polyline points="6,10 9,13 14,7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Photo-documented evidence</span>
+            </div>
+            <div class="compare-item">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="var(--accent)" stroke-width="1.5"/><polyline points="6,10 9,13 14,7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Under 5 minutes per case</span>
+            </div>
+        </div>
+    </div>
+    <div class="slide-number">04</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 05 : SOLUTION OVERVIEW                                 -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-4">
+    <h3>The Solution</h3>
+    <h2>Photograph. Analyze. Document.</h2>
+    <p>An iOS app that transforms wound photographs into complete, standardized Medico-Legal Certificates using AI-powered forensic analysis.</p>
+
+    <div class="stat-container">
+        <div class="stat">
+            <div class="stat-number">4</div>
+            <div class="stat-label">Step Workflow</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number">AI</div>
+            <div class="stat-label">Gemini 2.5 Flash</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number">PDF</div>
+            <div class="stat-label">Instant Export</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number">IPC</div>
+            <div class="stat-label">Auto-Classification</div>
+        </div>
+    </div>
+    <div class="slide-number">05</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 06 : WORKFLOW OVERVIEW                                 -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-5">
+    <h3>How It Works</h3>
+    <h2>Four-Step Case Flow</h2>
+
+    <div class="workflow">
+        <div class="workflow-step">
+            <div class="icon-wrap">
+                <!-- Patient / person SVG -->
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <circle cx="20" cy="12" r="7" stroke="var(--accent-light)" stroke-width="1.5" fill="none">
+                        <animate attributeName="r" values="7;7.5;7" dur="3s" repeatCount="indefinite"/>
+                    </circle>
+                    <path d="M8 34C8 26.268 13.373 22 20 22C26.627 22 32 26.268 32 34" stroke="var(--accent-light)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h4>Patient Info</h4>
+            <p>Name, age, sex, address, ID marks, clinical history</p>
+        </div>
+        <div class="workflow-arrow">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <animate attributeName="stroke-dasharray" values="0 30;30 0" dur="1.5s" repeatCount="indefinite"/>
+                </path>
+            </svg>
+        </div>
+        <div class="workflow-step">
+            <div class="icon-wrap">
+                <!-- Camera SVG -->
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect x="4" y="12" width="32" height="22" rx="4" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <circle cx="20" cy="23" r="7" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <circle cx="20" cy="23" r="3" stroke="var(--accent-light)" stroke-width="1" fill="none" opacity="0.5"/>
+                    <path d="M14 12L16 7H24L26 12" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <!-- Flash -->
+                    <circle cx="20" cy="23" r="10" fill="white" opacity="0">
+                        <animate attributeName="opacity" values="0;0;0.3;0" dur="4s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+            <h4>Wound Capture</h4>
+            <p>Camera or gallery with image quality metrics</p>
+        </div>
+        <div class="workflow-arrow">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <animate attributeName="stroke-dasharray" values="0 30;30 0" dur="1.5s" repeatCount="indefinite"/>
+                </path>
+            </svg>
+        </div>
+        <div class="workflow-step">
+            <div class="icon-wrap">
+                <!-- Brain / AI SVG -->
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <path d="M20 6C14 6 10 10 10 15C10 18 11 20 13 22C13 26 15 30 20 32C25 30 27 26 27 22C29 20 30 18 30 15C30 10 26 6 20 6Z" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <path d="M15 14C17 16 20 15 20 15C20 15 23 16 25 14" stroke="var(--accent-light)" stroke-width="1" fill="none" opacity="0.5">
+                        <animate attributeName="opacity" values="0.3;0.7;0.3" dur="2s" repeatCount="indefinite"/>
+                    </path>
+                    <path d="M14 20C16 18 20 20 20 20C20 20 24 18 26 20" stroke="var(--accent-light)" stroke-width="1" fill="none" opacity="0.5">
+                        <animate attributeName="opacity" values="0.3;0.7;0.3" dur="2s" repeatCount="indefinite" begin="0.5s"/>
+                    </path>
+                    <line x1="20" y1="10" x2="20" y2="28" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.3"/>
+                    <!-- Neural sparkle -->
+                    <circle cx="16" cy="16" r="1.5" fill="var(--accent-light)" opacity="0">
+                        <animate attributeName="opacity" values="0;0.8;0" dur="2.5s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="24" cy="18" r="1.5" fill="var(--accent-light)" opacity="0">
+                        <animate attributeName="opacity" values="0;0.8;0" dur="2.5s" repeatCount="indefinite" begin="1s"/>
+                    </circle>
+                </svg>
+            </div>
+            <h4>AI Analysis</h4>
+            <p>Gemini identifies wound type, location, edges, IPC section</p>
+        </div>
+        <div class="workflow-arrow">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <animate attributeName="stroke-dasharray" values="0 30;30 0" dur="1.5s" repeatCount="indefinite"/>
+                </path>
+            </svg>
+        </div>
+        <div class="workflow-step">
+            <div class="icon-wrap">
+                <!-- Document / PDF SVG -->
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <path d="M10 6H26L32 12V34H10V6Z" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <path d="M26 6V12H32" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <line x1="15" y1="18" x2="27" y2="18" stroke="var(--accent-light)" stroke-width="1" opacity="0.4">
+                        <animate attributeName="opacity" values="0.2;0.6;0.2" dur="2s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="15" y1="22" x2="25" y2="22" stroke="var(--accent-light)" stroke-width="1" opacity="0.4">
+                        <animate attributeName="opacity" values="0.2;0.6;0.2" dur="2s" repeatCount="indefinite" begin="0.3s"/>
+                    </line>
+                    <line x1="15" y1="26" x2="22" y2="26" stroke="var(--accent-light)" stroke-width="1" opacity="0.4">
+                        <animate attributeName="opacity" values="0.2;0.6;0.2" dur="2s" repeatCount="indefinite" begin="0.6s"/>
+                    </line>
+                </svg>
+            </div>
+            <h4>MLC Preview</h4>
+            <p>Complete certificate, edit any field, export PDF</p>
+        </div>
+    </div>
+    <div class="slide-number">06</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 07 : STEP 1 DETAIL - PATIENT INFO                     -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-6">
+    <div class="two-col">
+        <div class="col-content">
+            <h3>Step 1</h3>
+            <h2>Patient Information</h2>
+            <p style="margin-bottom: 32px;">Comprehensive patient data collection with form validation. Required fields are enforced before proceeding.</p>
+
+            <div class="ai-card">
+                <div class="ai-label">Patient Details</div>
+                <div class="ai-value" style="font-size: 14px; color: var(--text-muted);">Name, Age, Sex, Address, Identification Marks</div>
+            </div>
+            <div class="ai-card">
+                <div class="ai-label">Brought By</div>
+                <div class="ai-value" style="font-size: 14px; color: var(--text-muted);">Name, Relation, Address of the person who brought the patient</div>
+            </div>
+            <div class="ai-card">
+                <div class="ai-label">Clinical History</div>
+                <div class="ai-value" style="font-size: 14px; color: var(--text-muted);">Narrative description of the injury event and circumstances</div>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: center;">
+            <!-- Form visualization SVG -->
+            <svg width="300" height="380" viewBox="0 0 300 380" fill="none">
+                <rect x="20" y="10" width="260" height="360" rx="16" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="rgba(255,255,255,0.01)"/>
+                <!-- Header -->
+                <rect x="40" y="30" width="120" height="8" rx="4" fill="var(--accent)" opacity="0.3"/>
+                <!-- Form fields -->
+                <rect x="40" y="60" width="60" height="6" rx="3" fill="rgba(255,255,255,0.15)"/>
+                <rect x="40" y="74" width="220" height="32" rx="8" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+                <rect x="52" y="86" width="80" height="6" rx="3" fill="rgba(255,255,255,0.1)">
+                    <animate attributeName="width" values="60;100;60" dur="3s" repeatCount="indefinite"/>
+                </rect>
+
+                <rect x="40" y="120" width="40" height="6" rx="3" fill="rgba(255,255,255,0.15)"/>
+                <rect x="40" y="134" width="100" height="32" rx="8" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+                <rect x="52" y="146" width="30" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+
+                <rect x="160" y="120" width="40" height="6" rx="3" fill="rgba(255,255,255,0.15)"/>
+                <rect x="160" y="134" width="100" height="32" rx="8" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+
+                <rect x="40" y="185" width="80" height="6" rx="3" fill="rgba(255,255,255,0.15)"/>
+                <rect x="40" y="199" width="220" height="32" rx="8" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+
+                <rect x="40" y="250" width="100" height="6" rx="3" fill="rgba(255,255,255,0.15)"/>
+                <rect x="40" y="264" width="220" height="70" rx="8" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+                <rect x="52" y="276" width="180" height="5" rx="2.5" fill="rgba(255,255,255,0.06)"/>
+                <rect x="52" y="286" width="150" height="5" rx="2.5" fill="rgba(255,255,255,0.06)"/>
+                <rect x="52" y="296" width="120" height="5" rx="2.5" fill="rgba(255,255,255,0.06)">
+                    <animate attributeName="width" values="80;140;80" dur="4s" repeatCount="indefinite"/>
+                </rect>
+
+                <!-- Cursor blink -->
+                <rect x="52" y="82" width="2" height="14" fill="var(--accent-light)">
+                    <animate attributeName="opacity" values="0;1;0" dur="1s" repeatCount="indefinite"/>
+                </rect>
+            </svg>
+        </div>
+    </div>
+    <div class="slide-number">07</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 08 : STEP 2 DETAIL - WOUND CAPTURE                    -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-7">
+    <div class="two-col">
+        <div style="display: flex; justify-content: center;">
+            <!-- Camera viewfinder SVG -->
+            <svg width="300" height="360" viewBox="0 0 300 360" fill="none">
+                <rect x="20" y="10" width="260" height="340" rx="20" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="rgba(255,255,255,0.01)"/>
+                <!-- Viewfinder -->
+                <rect x="40" y="40" width="220" height="200" rx="12" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+                <!-- Corner brackets -->
+                <path d="M55 60L55 50L65 50" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <path d="M245 60L245 50L235 50" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <path d="M55 220L55 230L65 230" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <path d="M245 220L245 230L235 230" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <!-- Crosshair -->
+                <line x1="150" y1="130" x2="150" y2="150" stroke="var(--accent)" stroke-width="1" opacity="0.4"/>
+                <line x1="140" y1="140" x2="160" y2="140" stroke="var(--accent)" stroke-width="1" opacity="0.4"/>
+                <!-- Scan line -->
+                <line x1="50" y1="140" x2="250" y2="140" stroke="var(--accent)" stroke-width="0.5" opacity="0.3">
+                    <animate attributeName="y1" values="50;230;50" dur="3s" repeatCount="indefinite"/>
+                    <animate attributeName="y2" values="50;230;50" dur="3s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0;0.4;0" dur="3s" repeatCount="indefinite"/>
+                </line>
+                <!-- Quality metrics -->
+                <rect x="40" y="260" width="220" height="28" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                <rect x="48" y="268" width="60" height="6" rx="3" fill="var(--green)" opacity="0.5"/>
+                <rect x="48" y="277" width="40" height="3" rx="1.5" fill="rgba(255,255,255,0.1)"/>
+
+                <rect x="130" y="268" width="50" height="6" rx="3" fill="var(--accent)" opacity="0.5"/>
+                <rect x="130" y="277" width="35" height="3" rx="1.5" fill="rgba(255,255,255,0.1)"/>
+
+                <rect x="200" y="268" width="45" height="6" rx="3" fill="var(--blue-light)" opacity="0.5"/>
+                <rect x="200" y="277" width="30" height="3" rx="1.5" fill="rgba(255,255,255,0.1)"/>
+
+                <!-- Shutter button -->
+                <circle cx="150" cy="320" r="22" stroke="rgba(255,255,255,0.2)" stroke-width="2" fill="none"/>
+                <circle cx="150" cy="320" r="17" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="1">
+                    <animate attributeName="r" values="17;16;17" dur="2s" repeatCount="indefinite"/>
+                </circle>
+            </svg>
+        </div>
+        <div class="col-content">
+            <h3>Step 2</h3>
+            <h2>Wound Capture</h2>
+            <p style="margin-bottom: 24px;">Capture wound photographs directly from the camera or select from the photo library. Real-time quality assessment ensures usable images.</p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+                <div style="padding: 16px; background: rgba(34,197,94,0.06); border-radius: 12px; text-align: center;">
+                    <div style="font-size: 11px; color: var(--green); text-transform: uppercase; letter-spacing: 1px;">Resolution</div>
+                    <div style="font-size: 18px; font-weight: 600; color: var(--text); margin-top: 4px;">4032px</div>
+                </div>
+                <div style="padding: 16px; background: rgba(13,148,136,0.06); border-radius: 12px; text-align: center;">
+                    <div style="font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px;">File Size</div>
+                    <div style="font-size: 18px; font-weight: 600; color: var(--text); margin-top: 4px;">2.4 MB</div>
+                </div>
+                <div style="padding: 16px; background: rgba(56,189,248,0.06); border-radius: 12px; text-align: center;">
+                    <div style="font-size: 11px; color: var(--blue-light); text-transform: uppercase; letter-spacing: 1px;">Quality</div>
+                    <div style="font-size: 18px; font-weight: 600; color: var(--text); margin-top: 4px;">Good</div>
+                </div>
+            </div>
+
+            <p style="font-size: 14px;">JPEG compression at 0.8&ndash;0.85 quality balances image fidelity with API transfer size. Images are stored with external SwiftData storage.</p>
+        </div>
+    </div>
+    <div class="slide-number">08</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 09 : STEP 3 DETAIL - AI ANALYSIS                      -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-8">
+    <div class="two-col">
+        <div class="col-content">
+            <h3>Step 3</h3>
+            <h2>AI Analysis</h2>
+            <p style="margin-bottom: 24px;">The wound photograph is sent to Google Gemini 2.5 Flash with a specialized forensic prompt. Results appear in seconds with shimmer loading animation.</p>
+
+            <div class="ai-card">
+                <div class="ai-label">Wound Type</div>
+                <div class="ai-value">Incised Wound</div>
+                <div class="confidence-bar"><div class="confidence-fill" style="width: 92%;"></div></div>
+                <div style="font-size: 12px; color: var(--accent); margin-top: 4px;">92% confidence</div>
+            </div>
+            <div class="ai-card">
+                <div class="ai-label">Anatomical Location</div>
+                <div class="ai-value">Left forearm, anterior surface, middle third</div>
+            </div>
+            <div class="ai-card">
+                <div class="ai-label">IPC Classification</div>
+                <div class="ai-value">Section 324 &mdash; Voluntarily causing hurt by dangerous weapons</div>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: center;">
+            <!-- AI processing visualization -->
+            <svg width="320" height="380" viewBox="0 0 320 380" fill="none">
+                <!-- Input image placeholder -->
+                <rect x="90" y="10" width="140" height="100" rx="12" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+                <text x="160" y="55" text-anchor="middle" fill="rgba(255,255,255,0.15)" font-size="10" font-family="Inter">WOUND IMAGE</text>
+                <text x="160" y="70" text-anchor="middle" fill="rgba(255,255,255,0.1)" font-size="8" font-family="Inter">Base64 Encoded</text>
+
+                <!-- Arrow down -->
+                <line x1="160" y1="115" x2="160" y2="145" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3">
+                    <animate attributeName="stroke-dashoffset" from="6" to="0" dur="1s" repeatCount="indefinite"/>
+                </line>
+                <polygon points="155,145 160,155 165,145" fill="var(--accent)" opacity="0.6"/>
+
+                <!-- Gemini brain -->
+                <circle cx="160" cy="195" r="35" stroke="var(--accent)" stroke-width="1.5" fill="rgba(13,148,136,0.05)"/>
+                <text x="160" y="192" text-anchor="middle" fill="var(--accent-light)" font-size="9" font-family="Inter" font-weight="600">GEMINI</text>
+                <text x="160" y="204" text-anchor="middle" fill="var(--accent-light)" font-size="8" font-family="Inter" opacity="0.6">2.5 Flash</text>
+                <!-- Orbiting dots -->
+                <circle cx="160" cy="195" r="2" fill="var(--accent-light)">
+                    <animateTransform attributeName="transform" type="rotate" from="0 160 195" to="360 160 195" dur="3s" repeatCount="indefinite"/>
+                    <animateMotion path="M0,0 A40,40 0 1 1 0.1,0" dur="3s" repeatCount="indefinite"/>
+                </circle>
+                <!-- Neural connections -->
+                <line x1="128" y1="185" x2="145" y2="195" stroke="var(--accent-light)" stroke-width="0.5" opacity="0.3">
+                    <animate attributeName="opacity" values="0.1;0.5;0.1" dur="1.5s" repeatCount="indefinite"/>
+                </line>
+                <line x1="175" y1="195" x2="192" y2="185" stroke="var(--accent-light)" stroke-width="0.5" opacity="0.3">
+                    <animate attributeName="opacity" values="0.1;0.5;0.1" dur="1.5s" repeatCount="indefinite" begin="0.5s"/>
+                </line>
+                <line x1="145" y1="205" x2="128" y2="210" stroke="var(--accent-light)" stroke-width="0.5" opacity="0.3">
+                    <animate attributeName="opacity" values="0.1;0.5;0.1" dur="1.5s" repeatCount="indefinite" begin="1s"/>
+                </line>
+
+                <!-- Arrow down -->
+                <line x1="160" y1="235" x2="160" y2="265" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3">
+                    <animate attributeName="stroke-dashoffset" from="6" to="0" dur="1s" repeatCount="indefinite"/>
+                </line>
+                <polygon points="155,265 160,275 165,265" fill="var(--accent)" opacity="0.6"/>
+
+                <!-- Output JSON -->
+                <rect x="50" y="280" width="220" height="90" rx="12" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+                <text x="70" y="300" fill="var(--accent)" font-size="9" font-family="monospace">{</text>
+                <text x="82" y="312" fill="rgba(255,255,255,0.4)" font-size="9" font-family="monospace">"wound_type": "Incised"</text>
+                <text x="82" y="324" fill="rgba(255,255,255,0.4)" font-size="9" font-family="monospace">"confidence": 0.92</text>
+                <text x="82" y="336" fill="rgba(255,255,255,0.4)" font-size="9" font-family="monospace">"ipc_section": "324"</text>
+                <text x="82" y="348" fill="rgba(255,255,255,0.3)" font-size="9" font-family="monospace">...</text>
+                <text x="70" y="360" fill="var(--accent)" font-size="9" font-family="monospace">}</text>
+            </svg>
+        </div>
+    </div>
+    <div class="slide-number">09</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 10 : STEP 4 DETAIL - MLC PREVIEW                      -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-9">
+    <div class="two-col">
+        <div style="display: flex; justify-content: center;">
+            <!-- PDF document preview SVG -->
+            <svg width="260" height="370" viewBox="0 0 260 370" fill="none">
+                <!-- Page shadow -->
+                <rect x="18" y="18" width="230" height="340" rx="4" fill="rgba(0,0,0,0.2)"/>
+                <!-- Page -->
+                <rect x="12" y="12" width="230" height="340" rx="4" fill="rgba(15,23,42,0.95)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                <!-- Header -->
+                <rect x="32" y="28" width="190" height="10" rx="2" fill="var(--accent)" opacity="0.3"/>
+                <rect x="72" y="44" width="110" height="6" rx="2" fill="rgba(255,255,255,0.1)"/>
+                <line x1="32" y1="58" x2="222" y2="58" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                <!-- Section 1: Patient -->
+                <rect x="32" y="66" width="60" height="5" rx="2" fill="var(--accent)" opacity="0.2"/>
+                <rect x="32" y="76" width="140" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+                <rect x="32" y="84" width="120" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+                <rect x="32" y="92" width="100" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+                <!-- Section 2: Findings -->
+                <rect x="32" y="110" width="80" height="5" rx="2" fill="var(--accent)" opacity="0.2"/>
+                <rect x="32" y="120" width="190" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+                <rect x="32" y="128" width="170" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+                <rect x="32" y="136" width="150" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+                <!-- Image placeholder -->
+                <rect x="62" y="152" width="130" height="80" rx="4" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+                <text x="127" y="196" text-anchor="middle" fill="rgba(255,255,255,0.1)" font-size="8" font-family="Inter">WOUND PHOTO</text>
+                <!-- Section 3: Opinion -->
+                <rect x="32" y="246" width="50" height="5" rx="2" fill="var(--accent)" opacity="0.2"/>
+                <rect x="32" y="256" width="190" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+                <rect x="32" y="264" width="160" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+                <!-- Signature -->
+                <line x1="140" y1="310" x2="222" y2="310" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                <rect x="160" y="316" width="62" height="4" rx="2" fill="rgba(255,255,255,0.08)"/>
+                <rect x="170" y="324" width="52" height="3" rx="1.5" fill="rgba(255,255,255,0.05)"/>
+                <!-- Animated completion check -->
+                <circle cx="222" cy="28" r="10" fill="var(--green)" opacity="0.15">
+                    <animate attributeName="opacity" values="0.1;0.25;0.1" dur="2s" repeatCount="indefinite"/>
+                </circle>
+                <polyline points="217,28 220,31 227,24" stroke="var(--green)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <animate attributeName="stroke-dasharray" from="0 20" to="20 0" dur="2s" repeatCount="indefinite"/>
+                </polyline>
+            </svg>
+        </div>
+        <div class="col-content">
+            <h3>Step 4</h3>
+            <h2>MLC Preview &amp; Export</h2>
+            <p style="margin-bottom: 24px;">Review the complete Medico-Legal Certificate before exporting. Every field is editable &mdash; the doctor retains final authority.</p>
+
+            <div class="ai-card" style="border-left: 3px solid var(--accent);">
+                <div class="ai-label">PDF Format</div>
+                <div class="ai-value" style="font-size: 14px;">Standard A4 (595 &times; 842 points) with multi-page support</div>
+            </div>
+            <div class="ai-card" style="border-left: 3px solid var(--blue-light);">
+                <div class="ai-label">Share Options</div>
+                <div class="ai-value" style="font-size: 14px;">iOS share sheet &mdash; AirDrop, email, print, save to Files</div>
+            </div>
+            <div class="ai-card" style="border-left: 3px solid var(--green);">
+                <div class="ai-label">Case Status</div>
+                <div class="ai-value" style="font-size: 14px;">Auto-saved to SwiftData with Draft / Analyzed / Completed states</div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-number">10</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 11 : BODY MAP                                          -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-10">
+    <div class="two-col">
+        <div class="anatomy-box">
+            <div class="anatomy-grid"></div>
+            <div class="anatomy-figure">
+                <svg viewBox="0 0 200 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="100" cy="40" rx="22" ry="28" stroke="white" stroke-width="1.2"/>
+                    <path d="M88 66C80 72 72 85 68 100C64 115 58 140 55 160" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M112 66C120 72 128 85 132 100C136 115 142 140 145 160" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M88 66Q90 100 92 130Q94 160 90 200" stroke="white" stroke-width="1.2"/>
+                    <path d="M112 66Q110 100 108 130Q106 160 110 200" stroke="white" stroke-width="1.2"/>
+                    <path d="M90 200Q86 230 82 260Q78 290 75 340" stroke="white" stroke-width="1.2"/>
+                    <path d="M110 200Q114 230 118 260Q122 290 125 340" stroke="white" stroke-width="1.2"/>
+                    <line x1="92" y1="130" x2="108" y2="130" stroke="white" stroke-width="0.8" opacity="0.5"/>
+                </svg>
+            </div>
+            <div class="wound-marker" style="top: 28%; left: 28%;">1</div>
+            <div class="wound-marker" style="top: 50%; left: 56%;">2</div>
+            <div class="wound-marker" style="top: 70%; left: 36%;">3</div>
+        </div>
+        <div class="col-content">
+            <h3>Interactive Feature</h3>
+            <h2>Body Map</h2>
+            <p style="margin-bottom: 24px;">Tap anywhere on the anatomical figure to mark wound locations. The app auto-suggests the anatomical region based on tap position.</p>
+
+            <div class="ai-card"><div class="ai-label">Marker 1</div><div class="ai-value">Left forearm, anterior surface</div></div>
+            <div class="ai-card"><div class="ai-label">Marker 2</div><div class="ai-value">Abdomen, right side</div></div>
+            <div class="ai-card"><div class="ai-label">Marker 3</div><div class="ai-value">Left thigh, medial surface</div></div>
+            <p style="font-size: 14px; margin-top: 16px;">Supports multiple wounds per case with individual numbering, deletion, and anatomical quick-select buttons.</p>
+        </div>
+    </div>
+    <div class="slide-number">11</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 12 : ANALYSIS DEEP DIVE                                -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-11">
+    <h3>Core Intelligence</h3>
+    <h2>Analysis Output Fields</h2>
+    <p>Gemini returns a structured JSON response with 10 distinct forensic analysis fields, each editable by the doctor.</p>
+
+    <div class="feature-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <!-- Wound type icon: scalpel -->
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path d="M8 24L22 8" stroke="var(--accent-light)" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M22 8L26 6L24 10L22 8Z" fill="var(--accent-light)" opacity="0.4"/>
+                    <circle cx="8" cy="24" r="2" fill="none" stroke="var(--accent-light)" stroke-width="1">
+                        <animate attributeName="r" values="2;3;2" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+            <h4>Wound Type</h4>
+            <p>Incised, Lacerated, Abrasion, Contusion, Stab, or Burn with confidence percentage</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <!-- Pin / location -->
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path d="M16 4C11 4 7 8 7 13C7 20 16 28 16 28C16 28 25 20 25 13C25 8 21 4 16 4Z" stroke="var(--blue-light)" stroke-width="1.5" fill="none">
+                        <animate attributeName="opacity" values="0.6;1;0.6" dur="2.5s" repeatCount="indefinite"/>
+                    </path>
+                    <circle cx="16" cy="13" r="3" stroke="var(--blue-light)" stroke-width="1.5" fill="none"/>
+                </svg>
+            </div>
+            <h4>Anatomical Location</h4>
+            <p>Standardized format: [body part], [surface] surface, [third] third</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <!-- Description / text -->
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect x="4" y="4" width="24" height="24" rx="4" stroke="var(--purple)" stroke-width="1.5" fill="none"/>
+                    <line x1="8" y1="10" x2="24" y2="10" stroke="var(--purple)" stroke-width="1" opacity="0.5"/>
+                    <line x1="8" y1="14" x2="20" y2="14" stroke="var(--purple)" stroke-width="1" opacity="0.4"/>
+                    <line x1="8" y1="18" x2="22" y2="18" stroke="var(--purple)" stroke-width="1" opacity="0.3">
+                        <animate attributeName="x2" values="16;22;16" dur="3s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="8" y1="22" x2="16" y2="22" stroke="var(--purple)" stroke-width="1" opacity="0.2"/>
+                </svg>
+            </div>
+            <h4>Detailed Description</h4>
+            <p>Comprehensive narrative of the wound appearance, dimensions, and characteristics</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <!-- Edges / margin icon -->
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path d="M6 16C10 10 14 14 16 8C18 14 22 10 26 16C22 22 18 18 16 24C14 18 10 22 6 16Z" stroke="var(--yellow)" stroke-width="1.5" fill="none">
+                        <animate attributeName="opacity" values="0.5;1;0.5" dur="3s" repeatCount="indefinite"/>
+                    </path>
+                </svg>
+            </div>
+            <h4>Edge Characteristics</h4>
+            <p>Clean / Irregular / Undermined / Everted &mdash; critical for wound type determination</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <!-- Blood drop -->
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path d="M16 4C16 4 8 14 8 20C8 24.4 11.6 28 16 28C20.4 28 24 24.4 24 20C24 14 16 4 16 4Z" stroke="var(--red)" stroke-width="1.5" fill="none"/>
+                    <ellipse cx="16" cy="20" rx="4" ry="5" fill="var(--red)" opacity="0.15">
+                        <animate attributeName="opacity" values="0.1;0.25;0.1" dur="2s" repeatCount="indefinite"/>
+                    </ellipse>
+                </svg>
+            </div>
+            <h4>Bleeding Status</h4>
+            <p>Active / Clotted / Dried &mdash; indicates wound recency and severity</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <!-- Weapon / knife -->
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <line x1="6" y1="26" x2="20" y2="12" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M20 12L26 6L28 8L22 14Z" stroke="var(--green)" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+                    <line x1="8" y1="22" x2="12" y2="26" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round">
+                        <animateTransform attributeName="transform" type="rotate" values="-2 10 24;2 10 24;-2 10 24" dur="3s" repeatCount="indefinite"/>
+                    </line>
+                </svg>
+            </div>
+            <h4>Probable Weapon</h4>
+            <p>Sharp / Blunt / Thermal instrument inference based on wound morphology</p>
+        </div>
+    </div>
+    <div class="slide-number">12</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 13 : WOUND TYPE TAXONOMY                               -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-12">
+    <h3>Forensic Classification</h3>
+    <h2>Six Wound Types</h2>
+    <p>The AI classifies wounds using standard forensic medicine taxonomy recognized in Indian courts.</p>
+
+    <div class="wound-grid">
+        <div class="wound-card">
+            <div class="icon-wrap">
+                <!-- Incised: clean straight cut -->
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <line x1="10" y1="38" x2="38" y2="10" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round">
+                        <animate attributeName="stroke-dasharray" from="0 50" to="50 0" dur="2s" repeatCount="indefinite"/>
+                    </line>
+                    <circle cx="12" cy="36" r="2" fill="var(--red)" opacity="0.5">
+                        <animate attributeName="opacity" values="0.3;0.6;0.3" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="36" cy="12" r="1.5" fill="var(--red)" opacity="0.3"/>
+                </svg>
+            </div>
+            <h4>Incised</h4>
+            <p>Clean-cut wounds caused by sharp-edged instruments. Edges are clean and well-defined.</p>
+        </div>
+        <div class="wound-card">
+            <div class="icon-wrap">
+                <!-- Lacerated: jagged tear -->
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <polyline points="10,30 16,20 20,28 26,16 30,26 36,14 40,22" stroke="var(--accent-light)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round">
+                        <animate attributeName="stroke-dasharray" from="0 80" to="80 0" dur="3s" repeatCount="indefinite"/>
+                    </polyline>
+                    <circle cx="18" cy="24" r="1.5" fill="var(--red)" opacity="0.4">
+                        <animate attributeName="opacity" values="0.2;0.5;0.2" dur="1.5s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+            <h4>Lacerated</h4>
+            <p>Torn, irregular wounds from blunt force. Edges are ragged with tissue bridging.</p>
+        </div>
+        <div class="wound-card">
+            <div class="icon-wrap">
+                <!-- Abrasion: surface scrape -->
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <ellipse cx="24" cy="24" rx="14" ry="10" stroke="var(--accent-light)" stroke-width="1" fill="none" stroke-dasharray="2 2"/>
+                    <line x1="14" y1="20" x2="34" y2="20" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.4"/>
+                    <line x1="12" y1="24" x2="36" y2="24" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.5">
+                        <animate attributeName="opacity" values="0.3;0.6;0.3" dur="2s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="14" y1="28" x2="34" y2="28" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.4"/>
+                </svg>
+            </div>
+            <h4>Abrasion</h4>
+            <p>Superficial scraping of skin from friction. Epidermis damaged but dermis intact.</p>
+        </div>
+        <div class="wound-card">
+            <div class="icon-wrap">
+                <!-- Contusion: bruise -->
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="14" fill="var(--purple)" opacity="0.1">
+                        <animate attributeName="opacity" values="0.05;0.15;0.05" dur="3s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="24" cy="24" r="10" fill="var(--purple)" opacity="0.1"/>
+                    <circle cx="24" cy="24" r="6" fill="var(--purple)" opacity="0.15"/>
+                    <circle cx="24" cy="24" r="14" stroke="var(--purple)" stroke-width="1.5" fill="none"/>
+                </svg>
+            </div>
+            <h4>Contusion</h4>
+            <p>Bruise from blunt impact. Subcutaneous bleeding without skin breakage. Color indicates age.</p>
+        </div>
+        <div class="wound-card">
+            <div class="icon-wrap">
+                <!-- Stab: deep puncture -->
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <line x1="24" y1="6" x2="24" y2="30" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round">
+                        <animate attributeName="y2" values="24;32;24" dur="2s" repeatCount="indefinite"/>
+                    </line>
+                    <ellipse cx="24" cy="32" rx="6" ry="3" stroke="var(--red)" stroke-width="1.5" fill="none" opacity="0.5"/>
+                    <ellipse cx="24" cy="32" rx="10" ry="5" stroke="var(--red)" stroke-width="0.8" fill="none" opacity="0.2">
+                        <animate attributeName="rx" values="8;12;8" dur="2s" repeatCount="indefinite"/>
+                        <animate attributeName="ry" values="4;6;4" dur="2s" repeatCount="indefinite"/>
+                        <animate attributeName="opacity" values="0.2;0;0.2" dur="2s" repeatCount="indefinite"/>
+                    </ellipse>
+                </svg>
+            </div>
+            <h4>Stab</h4>
+            <p>Deep puncture wound where depth exceeds surface length. Created by pointed instruments.</p>
+        </div>
+        <div class="wound-card">
+            <div class="icon-wrap">
+                <!-- Burn: flame -->
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <path d="M24 8C24 8 16 18 16 26C16 32 19.6 36 24 36C28.4 36 32 32 32 26C32 18 24 8 24 8Z" stroke="var(--accent-light)" stroke-width="1.5" fill="none">
+                        <animateTransform attributeName="transform" type="scale" values="1 1;1.03 1.05;0.98 1.02;1 1" dur="2s" repeatCount="indefinite" additive="sum"/>
+                    </path>
+                    <path d="M24 18C24 18 20 24 20 28C20 30.5 21.8 32 24 32C26.2 32 28 30.5 28 28C28 24 24 18 24 18Z" stroke="var(--yellow)" stroke-width="1" fill="none" opacity="0.5">
+                        <animateTransform attributeName="transform" type="scale" values="1 1;1.05 1.03;0.97 1.04;1 1" dur="1.5s" repeatCount="indefinite" additive="sum"/>
+                    </path>
+                </svg>
+            </div>
+            <h4>Burn</h4>
+            <p>Thermal, chemical, or electrical tissue damage. Classified by depth: superficial to full-thickness.</p>
+        </div>
+    </div>
+    <div class="slide-number">13</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 14 : IPC CLASSIFICATION                                -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-13">
+    <div class="two-col">
+        <div class="col-content">
+            <h3>Legal Integration</h3>
+            <h2>IPC Classification</h2>
+            <p style="margin-bottom: 32px;">The AI maps wound severity to the appropriate Indian Penal Code section, providing legal reasoning that doctors can verify and edit.</p>
+
+            <div style="padding: 24px; background: rgba(13,148,136,0.08); border-radius: 16px; border-left: 3px solid var(--accent); margin-bottom: 16px;">
+                <p style="font-size: 15px; margin: 0; color: var(--text);">Uses forensic language: <em style="color: var(--accent);">&ldquo;suggestive of&rdquo;</em> and <em style="color: var(--accent);">&ldquo;consistent with&rdquo;</em> for legally defensible documentation.</p>
+            </div>
+            <p style="font-size: 14px;">Wound age estimation uses forensic timelines: bruise color progression, scab formation stages, healing indicators.</p>
+        </div>
+        <div>
+            <div style="padding: 32px; background: rgba(255,255,255,0.02); border-radius: 24px; border: 1px solid rgba(255,255,255,0.05);">
+                <table class="ipc-table">
+                    <thead><tr><th>Section</th><th>Description</th><th>Severity</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong style="color: var(--green);">323</strong></td><td>Voluntarily causing hurt</td><td><span style="color: var(--green);">Simple</span></td></tr>
+                        <tr><td><strong style="color: var(--yellow);">324</strong></td><td>Hurt by dangerous weapons</td><td><span style="color: var(--yellow);">Moderate</span></td></tr>
+                        <tr><td><strong style="color: var(--accent);">325</strong></td><td>Voluntarily causing grievous hurt</td><td><span style="color: var(--accent);">Grievous</span></td></tr>
+                        <tr><td><strong style="color: var(--red);">326</strong></td><td>Grievous hurt by dangerous weapons</td><td><span style="color: var(--red);">Severe</span></td></tr>
+                    </tbody>
+                </table>
+
+                <div style="margin-top: 24px; padding: 16px; background: rgba(167,139,250,0.06); border-radius: 12px;">
+                    <div style="font-size: 11px; color: var(--purple); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">AI Output</div>
+                    <p style="font-size: 13px; margin: 0; color: var(--text-muted);">Each classification includes a <strong style="color: var(--text);">reasoning field</strong> explaining why that section was selected, allowing doctors to verify the legal logic.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-number">14</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 15 : PROMPT ENGINEERING                                -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-14">
+    <div class="two-col">
+        <div class="col-content">
+            <h3>AI Precision</h3>
+            <h2>Forensic Prompt Engineering</h2>
+            <p style="margin-bottom: 32px;">The Gemini prompt is crafted for forensic medicine accuracy, ensuring outputs follow Indian medico-legal standards.</p>
+
+            <div style="padding: 24px; background: rgba(13,148,136,0.08); border-radius: 16px; border-left: 3px solid var(--accent); margin-bottom: 16px;">
+                <div style="font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">Wound Taxonomy</div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span class="insight-tag">Incised</span><span class="insight-tag">Lacerated</span><span class="insight-tag">Abrasion</span>
+                    <span class="insight-tag">Contusion</span><span class="insight-tag">Stab</span><span class="insight-tag">Burn</span>
+                </div>
+            </div>
+            <div style="padding: 24px; background: rgba(56,189,248,0.08); border-radius: 16px; border-left: 3px solid var(--blue-light);">
+                <div style="font-size: 12px; color: var(--blue-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">Location Format</div>
+                <p style="font-size: 16px; margin: 0; color: var(--text); font-family: 'Inter', monospace;">[body part], [surface] surface, [third] third</p>
+            </div>
+        </div>
+        <div>
+            <div style="padding: 32px; background: rgba(255,255,255,0.02); border-radius: 24px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 20px;">Prompt Capabilities</div>
+
+                <div style="margin-bottom: 16px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="3" stroke="var(--accent-light)" stroke-width="1.2" fill="none"/><line x1="6" y1="7" x2="14" y2="7" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.4"/><line x1="6" y1="10" x2="12" y2="10" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.3"/><line x1="6" y1="13" x2="10" y2="13" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.2"/></svg>
+                        <div style="font-size: 14px; font-weight: 600; color: var(--text);">Structured JSON Output</div>
+                    </div>
+                    <p style="font-size: 13px; margin: 0;">Returns typed fields: wound_type, confidence, location, edges, bleeding, weapon, age, ipc_section, reasoning</p>
+                </div>
+                <div style="margin-bottom: 16px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="var(--accent-light)" stroke-width="1.2" fill="none"/><line x1="10" y1="5" x2="10" y2="10" stroke="var(--accent-light)" stroke-width="1" stroke-linecap="round"/><line x1="10" y1="10" x2="14" y2="12" stroke="var(--accent-light)" stroke-width="1" stroke-linecap="round"/></svg>
+                        <div style="font-size: 14px; font-weight: 600; color: var(--text);">Forensic Age Estimation</div>
+                    </div>
+                    <p style="font-size: 13px; margin: 0;">Analyzes bruise color progression, scab formation, granulation tissue, and scar maturity</p>
+                </div>
+                <div style="margin-bottom: 16px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="3" stroke="var(--accent-light)" stroke-width="1.2" fill="none"/><rect x="6" y="12" width="3" height="5" fill="var(--accent-light)" opacity="0.3" transform="translate(0,-5)"/><rect x="10.5" y="9" width="3" height="8" fill="var(--accent-light)" opacity="0.3" transform="translate(0,-5)"/></svg>
+                        <div style="font-size: 14px; font-weight: 600; color: var(--text);">Confidence Scoring</div>
+                    </div>
+                    <p style="font-size: 13px; margin: 0;">Each analysis includes a confidence level so doctors know when to apply greater clinical judgment</p>
+                </div>
+                <div style="padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="var(--accent-light)" stroke-width="1.2" fill="none"/><circle cx="10" cy="10" r="3" stroke="var(--accent-light)" stroke-width="1" fill="none"/><circle cx="10" cy="10" r="1" fill="var(--accent-light)"/></svg>
+                        <div style="font-size: 14px; font-weight: 600; color: var(--text);">Context-Aware</div>
+                    </div>
+                    <p style="font-size: 13px; margin: 0;">Accepts optional user measurements to calibrate AI analysis against physical examination findings</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-number">15</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 16 : PDF DOCUMENT STRUCTURE                            -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-15">
+    <h3>Output</h3>
+    <h2>Professional MLC Documents</h2>
+    <p>Generates standardized A4 PDFs with all required medico-legal fields, ready for court submission.</p>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="10" r="6" stroke="var(--accent-light)" stroke-width="1.5" fill="none"><animate attributeName="r" values="6;6.5;6" dur="3s" repeatCount="indefinite"/></circle>
+                    <path d="M6 28C6 22 10.5 18 16 18C21.5 18 26 22 26 28" stroke="var(--accent-light)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span class="insight-tag">Section 1</span>
+            <h4>Patient Information</h4>
+            <p>Name, age, sex, address, identification marks, brought-by details</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect x="4" y="4" width="24" height="24" rx="4" stroke="var(--blue-light)" stroke-width="1.5" fill="none"/>
+                    <line x1="8" y1="10" x2="24" y2="10" stroke="var(--blue-light)" stroke-width="1" opacity="0.4"><animate attributeName="opacity" values="0.2;0.5;0.2" dur="2.5s" repeatCount="indefinite"/></line>
+                    <line x1="8" y1="14" x2="20" y2="14" stroke="var(--blue-light)" stroke-width="1" opacity="0.3"/>
+                    <line x1="8" y1="18" x2="22" y2="18" stroke="var(--blue-light)" stroke-width="1" opacity="0.3"/>
+                    <line x1="8" y1="22" x2="16" y2="22" stroke="var(--blue-light)" stroke-width="1" opacity="0.2"/>
+                </svg>
+            </div>
+            <span class="insight-tag blue">Section 2</span>
+            <h4>History of Injury</h4>
+            <p>Narrative clinical history, general condition, date and time of incident</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="10" stroke="var(--purple)" stroke-width="1.5" fill="none"/>
+                    <path d="M12 16L15 19L20 13" stroke="var(--purple)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="16" cy="16" r="12" stroke="var(--purple)" stroke-width="0.5" fill="none" stroke-dasharray="3 3" opacity="0.3">
+                        <animateTransform attributeName="transform" type="rotate" from="0 16 16" to="360 16 16" dur="10s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+            <span class="insight-tag purple">Section 3</span>
+            <h4>Wound Findings</h4>
+            <p>Type, dimensions, location, direction, margins, bleeding, surrounding area</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect x="4" y="6" width="24" height="20" rx="3" stroke="var(--red)" stroke-width="1.5" fill="none"/>
+                    <circle cx="16" cy="16" r="5" stroke="var(--red)" stroke-width="1" fill="none" opacity="0.4"/>
+                    <rect x="8" y="10" width="16" height="12" rx="1" stroke="var(--red)" stroke-width="0.5" fill="none" opacity="0.2"/>
+                    <line x1="4" y1="22" x2="28" y2="22" stroke="var(--red)" stroke-width="0.5" opacity="0.3"/>
+                </svg>
+            </div>
+            <span class="insight-tag red">Section 4</span>
+            <h4>Wound Photograph</h4>
+            <p>Embedded wound image with border, scaled and positioned within the document</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <line x1="16" y1="4" x2="16" y2="24" stroke="var(--accent-light)" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="6" y1="10" x2="26" y2="10" stroke="var(--accent-light)" stroke-width="1.5" stroke-linecap="round">
+                        <animateTransform attributeName="transform" type="rotate" values="-4 16 10;4 16 10;-4 16 10" dur="4s" repeatCount="indefinite"/>
+                    </line>
+                    <circle cx="8" cy="14" r="3" stroke="var(--accent-light)" stroke-width="1" fill="none"/>
+                    <circle cx="24" cy="14" r="3" stroke="var(--accent-light)" stroke-width="1" fill="none"/>
+                    <line x1="12" y1="28" x2="20" y2="28" stroke="var(--accent-light)" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span class="insight-tag">Section 5</span>
+            <h4>Opinion &amp; IPC</h4>
+            <p>Probable weapon, age of injury, IPC classification with legal reasoning</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path d="M8 26L12 8" stroke="var(--blue-light)" stroke-width="1.5" stroke-linecap="round">
+                        <animateTransform attributeName="transform" type="translate" values="0 0;3 1;0 0" dur="3s" repeatCount="indefinite"/>
+                    </path>
+                    <path d="M12 8L16 20L18 14L22 24L26 12" stroke="var(--blue-light)" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+                    <line x1="16" y1="28" x2="28" y2="28" stroke="var(--blue-light)" stroke-width="1" opacity="0.3"/>
+                </svg>
+            </div>
+            <span class="insight-tag blue">Section 6</span>
+            <h4>Doctor&rsquo;s Signature</h4>
+            <p>Name, designation, registration number, hospital &mdash; right-aligned signature block</p>
+        </div>
+    </div>
+    <div class="slide-number">16</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 17 : DASHBOARD                                         -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-16">
+    <div class="two-col">
+        <div class="col-content">
+            <h3>Home Screen</h3>
+            <h2>Dashboard</h2>
+            <p style="margin-bottom: 24px;">At-a-glance statistics, quick actions, and recent cases. Animated stat cards and gradient header create a polished clinical interface.</p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+                <div style="padding: 20px 12px; background: rgba(13,148,136,0.06); border-radius: 16px; text-align: center;">
+                    <div style="font-family: 'Playfair Display'; font-size: 28px; color: var(--accent);">47</div>
+                    <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;">Total Cases</div>
+                </div>
+                <div style="padding: 20px 12px; background: rgba(56,189,248,0.06); border-radius: 16px; text-align: center;">
+                    <div style="font-family: 'Playfair Display'; font-size: 28px; color: var(--blue-light);">12</div>
+                    <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;">This Month</div>
+                </div>
+                <div style="padding: 20px 12px; background: rgba(234,179,8,0.06); border-radius: 16px; text-align: center;">
+                    <div style="font-family: 'Playfair Display'; font-size: 28px; color: var(--yellow);">3</div>
+                    <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;">Pending</div>
+                </div>
+            </div>
+
+            <div class="ai-card" style="border-left: 3px solid var(--accent);">
+                <div class="ai-label">Quick Actions</div>
+                <div class="ai-value" style="font-size: 14px;">New MLC Case &bull; Scan Wound &bull; View History</div>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: center;">
+            <!-- Phone mockup SVG -->
+            <svg width="240" height="420" viewBox="0 0 240 420" fill="none">
+                <!-- Phone body -->
+                <rect x="10" y="10" width="220" height="400" rx="28" stroke="rgba(255,255,255,0.15)" stroke-width="2" fill="rgba(255,255,255,0.01)"/>
+                <!-- Notch -->
+                <rect x="80" y="10" width="80" height="20" rx="10" fill="var(--primary)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                <!-- Screen content -->
+                <!-- Header gradient -->
+                <rect x="20" y="40" width="200" height="70" rx="12" fill="url(#headerGrad)" opacity="0.3"/>
+                <defs><linearGradient id="headerGrad" x1="20" y1="40" x2="220" y2="110"><stop stop-color="var(--accent)"/><stop offset="1" stop-color="var(--blue)"/></linearGradient></defs>
+                <rect x="32" y="52" width="80" height="8" rx="4" fill="rgba(255,255,255,0.3)"/>
+                <rect x="32" y="66" width="120" height="6" rx="3" fill="rgba(255,255,255,0.15)"/>
+                <!-- Stat cards -->
+                <rect x="24" y="120" width="56" height="48" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                <rect x="92" y="120" width="56" height="48" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                <rect x="160" y="120" width="56" height="48" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                <!-- Numbers in stat cards -->
+                <text x="52" y="148" text-anchor="middle" fill="var(--accent)" font-size="14" font-family="Playfair Display">47</text>
+                <text x="120" y="148" text-anchor="middle" fill="var(--blue-light)" font-size="14" font-family="Playfair Display">12</text>
+                <text x="188" y="148" text-anchor="middle" fill="var(--yellow)" font-size="14" font-family="Playfair Display">3</text>
+                <!-- Recent cases -->
+                <rect x="24" y="185" width="70" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+                <rect x="24" y="200" width="192" height="44" rx="10" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                <rect x="24" y="252" width="192" height="44" rx="10" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                <rect x="24" y="304" width="192" height="44" rx="10" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                <!-- Lines in case cards -->
+                <rect x="36" y="212" width="80" height="5" rx="2.5" fill="rgba(255,255,255,0.08)"/>
+                <rect x="36" y="222" width="50" height="4" rx="2" fill="rgba(255,255,255,0.04)"/>
+                <rect x="36" y="264" width="90" height="5" rx="2.5" fill="rgba(255,255,255,0.08)"/>
+                <rect x="36" y="274" width="60" height="4" rx="2" fill="rgba(255,255,255,0.04)"/>
+                <rect x="36" y="316" width="70" height="5" rx="2.5" fill="rgba(255,255,255,0.08)"/>
+                <rect x="36" y="326" width="45" height="4" rx="2" fill="rgba(255,255,255,0.04)"/>
+                <!-- Tab bar -->
+                <rect x="20" y="370" width="200" height="32" rx="16" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                <rect x="30" y="378" width="40" height="16" rx="8" fill="var(--accent)" opacity="0.3"/>
+                <circle cx="100" cy="386" r="3" fill="rgba(255,255,255,0.1)"/>
+                <circle cx="140" cy="386" r="3" fill="rgba(255,255,255,0.1)"/>
+                <circle cx="180" cy="386" r="3" fill="rgba(255,255,255,0.1)"/>
+            </svg>
+        </div>
+    </div>
+    <div class="slide-number">17</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 18 : CASE HISTORY                                      -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-17">
+    <h3>Case Management</h3>
+    <h2>History &amp; Search</h2>
+    <p>All cases are searchable by patient name or serial number. Filter by status to quickly find draft or completed certificates.</p>
+
+    <div class="steps" style="margin-top: 48px;">
+        <div class="step" style="border-top: 3px solid var(--accent);">
+            <div style="margin-bottom: 16px; display: flex; justify-content: center;">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <circle cx="18" cy="18" r="10" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <line x1="25" y1="25" x2="34" y2="34" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round">
+                        <animateTransform attributeName="transform" type="translate" values="0 0;1 1;0 0" dur="2s" repeatCount="indefinite"/>
+                    </line>
+                </svg>
+            </div>
+            <h4>Search</h4>
+            <p>Find cases by patient name or MLC serial number. Real-time filtering as you type.</p>
+        </div>
+        <div class="step" style="border-top: 3px solid var(--blue-light);">
+            <div style="margin-bottom: 16px; display: flex; justify-content: center;">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect x="6" y="8" width="28" height="6" rx="3" stroke="var(--blue-light)" stroke-width="1.2" fill="none" opacity="0.4"/>
+                    <rect x="6" y="18" width="28" height="6" rx="3" stroke="var(--blue-light)" stroke-width="1.5" fill="rgba(56,189,248,0.1)"/>
+                    <rect x="6" y="28" width="28" height="6" rx="3" stroke="var(--blue-light)" stroke-width="1.2" fill="none" opacity="0.4"/>
+                    <circle cx="32" cy="21" r="3" fill="var(--blue-light)" opacity="0.3">
+                        <animate attributeName="opacity" values="0.2;0.5;0.2" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+            <h4>Filter</h4>
+            <p>View All, Draft, Analyzed, or Completed cases. Status badges show case state at a glance.</p>
+        </div>
+        <div class="step" style="border-top: 3px solid var(--red);">
+            <div style="margin-bottom: 16px; display: flex; justify-content: center;">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect x="8" y="12" width="24" height="20" rx="3" stroke="var(--red)" stroke-width="1.5" fill="none" opacity="0.6"/>
+                    <line x1="6" y1="12" x2="34" y2="12" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="16" y1="8" x2="24" y2="8" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="16" y1="8" x2="16" y2="12" stroke="var(--red)" stroke-width="1.5"/>
+                    <line x1="24" y1="8" x2="24" y2="12" stroke="var(--red)" stroke-width="1.5"/>
+                    <line x1="16" y1="18" x2="16" y2="26" stroke="var(--red)" stroke-width="1" opacity="0.4"/>
+                    <line x1="20" y1="18" x2="20" y2="26" stroke="var(--red)" stroke-width="1" opacity="0.4"/>
+                    <line x1="24" y1="18" x2="24" y2="26" stroke="var(--red)" stroke-width="1" opacity="0.4"/>
+                </svg>
+            </div>
+            <h4>Delete</h4>
+            <p>Swipe-to-delete for cases no longer needed. Permanent removal from local database.</p>
+        </div>
+        <div class="step" style="border-top: 3px solid var(--green);">
+            <div style="margin-bottom: 16px; display: flex; justify-content: center;">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <path d="M8 6H28L34 12V34H8V6Z" stroke="var(--green)" stroke-width="1.5" fill="none"/>
+                    <path d="M28 6V12H34" stroke="var(--green)" stroke-width="1.5"/>
+                    <path d="M14 20L18 24L26 16" stroke="var(--green)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <animate attributeName="stroke-dasharray" from="0 24" to="24 0" dur="2s" repeatCount="indefinite"/>
+                    </path>
+                </svg>
+            </div>
+            <h4>Detail View</h4>
+            <p>Tap any case to see full details: patient info, findings, photo, opinion, and re-export PDF.</p>
+        </div>
+    </div>
+    <div class="slide-number">18</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 19 : SETTINGS                                          -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-18">
+    <div class="two-col">
+        <div class="col-content">
+            <h3>Configuration</h3>
+            <h2>Doctor Profile &amp; Settings</h2>
+            <p style="margin-bottom: 24px;">Doctor details are saved once and automatically populate every MLC. API key management with live connection testing.</p>
+
+            <div class="ai-card" style="border-left: 3px solid var(--accent);">
+                <div class="ai-label">Doctor Profile</div>
+                <div class="ai-value" style="font-size: 14px;">Name, Designation, Registration No., Hospital</div>
+            </div>
+            <div class="ai-card" style="border-left: 3px solid var(--yellow);">
+                <div class="ai-label">API Configuration</div>
+                <div class="ai-value" style="font-size: 14px;">Gemini API Key (SecureField) + Connection Test</div>
+            </div>
+            <div class="ai-card" style="border-left: 3px solid var(--blue-light);">
+                <div class="ai-label">App Info</div>
+                <div class="ai-value" style="font-size: 14px;">Version 1.0.0 &bull; Gemini 2.5 Flash &bull; iOS 26.2+</div>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: center;">
+            <!-- Settings gear SVG -->
+            <svg width="280" height="280" viewBox="0 0 280 280" fill="none">
+                <!-- Outer gear -->
+                <g transform="translate(140,140)">
+                    <path d="M0,-60 L10,-55 L12,-44 L22,-38 L32,-44 L40,-36 L34,-26 L38,-16 L50,-14 L52,-2 L44,6 L44,18 L56,22 L54,34 L42,36 L38,46 L46,56 L38,62 L28,54 L18,56 L14,68 L2,66 L-2,54 L-14,52 L-22,62 L-32,56 L-26,44 L-34,36 L-46,42 L-52,32 L-42,22 L-42,12 L-54,6 L-52,-6 L-40,-8 L-38,-20 L-50,-28 L-44,-38 L-32,-32 L-24,-40 L-28,-52 L-18,-56 L-10,-44 L0,-44Z"
+                        stroke="var(--accent)" stroke-width="1" fill="none" opacity="0.2">
+                        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="20s" repeatCount="indefinite"/>
+                    </path>
+                </g>
+                <!-- Inner gear -->
+                <g transform="translate(140,140)">
+                    <circle cx="0" cy="0" r="30" stroke="var(--accent-light)" stroke-width="1.5" fill="none" opacity="0.3"/>
+                    <circle cx="0" cy="0" r="18" stroke="var(--accent-light)" stroke-width="1" fill="none" opacity="0.2">
+                        <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="15s" repeatCount="indefinite"/>
+                    </circle>
+                </g>
+                <!-- Center icon: doctor -->
+                <circle cx="140" cy="132" r="12" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                <path d="M124 164C124 154 130 148 140 148C150 148 156 154 156 164" stroke="var(--accent-light)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <!-- Stethoscope hint -->
+                <path d="M148 140C154 140 158 144 158 150" stroke="var(--accent-light)" stroke-width="1" fill="none" opacity="0.4"/>
+                <circle cx="158" cy="153" r="2" fill="var(--accent-light)" opacity="0.4"/>
+            </svg>
+        </div>
+    </div>
+    <div class="slide-number">19</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 20 : TECH STACK                                        -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-19">
+    <h3>Under the Hood</h3>
+    <h2>Technology Stack</h2>
+    <p>Built with modern Apple frameworks and cloud AI for a native, performant experience.</p>
+
+    <div class="tech-stack">
+        <div class="tech-column">
+            <h4>Frontend</h4>
+            <div class="tech-item"><div class="tech-dot"></div><span>SwiftUI &mdash; Declarative UI</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>Custom floating tab bar</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>Spring animations &amp; haptics</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>Matched geometry transitions</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>Shimmer loading states</span></div>
+        </div>
+        <div class="tech-column">
+            <h4>Data &amp; Storage</h4>
+            <div class="tech-item"><div class="tech-dot"></div><span>SwiftData persistence</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>External blob storage</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>UserDefaults for profile</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>Codable serialization</span></div>
+            <div class="tech-item"><div class="tech-dot" style="background: var(--text-muted);"></div><span style="color: var(--text-muted);">No cloud sync (privacy)</span></div>
+        </div>
+        <div class="tech-column">
+            <h4>AI &amp; Services</h4>
+            <div class="tech-item"><div class="tech-dot"></div><span>Gemini 2.5 Flash API</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>Base64 image encoding</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>Structured JSON responses</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>UIGraphicsPDFRenderer</span></div>
+            <div class="tech-item"><div class="tech-dot"></div><span>PhotosUI &amp; UIKit camera</span></div>
+        </div>
+    </div>
+    <div class="slide-number">20</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 21 : ARCHITECTURE                                      -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-20">
+    <h3>Architecture</h3>
+    <h2>Clean &amp; Modular</h2>
+
+    <div class="robust-grid">
+        <div class="robust-card">
+            <div class="rc-val">5</div>
+            <div class="rc-label">Views</div>
+            <p style="font-size: 12px; margin-top: 8px;">Home, History, New Case, Detail, Settings</p>
+        </div>
+        <div class="robust-card">
+            <div class="rc-val">2</div>
+            <div class="rc-label">Models</div>
+            <p style="font-size: 12px; margin-top: 8px;">MLCCase &amp; WoundEntry with SwiftData</p>
+        </div>
+        <div class="robust-card">
+            <div class="rc-val">2</div>
+            <div class="rc-label">Services</div>
+            <p style="font-size: 12px; margin-top: 8px;">GeminiService &amp; PDFService</p>
+        </div>
+        <div class="robust-card">
+            <div class="rc-val">1</div>
+            <div class="rc-label">Theme</div>
+            <p style="font-size: 12px; margin-top: 8px;">Colors, gradients, shared styles</p>
+        </div>
+    </div>
+
+    <div class="rec-grid" style="margin-top: 40px;">
+        <div class="rec-col">
+            <h4>Data Layer</h4>
+            <div class="rec-item"><strong>SwiftData Container</strong><p>Model container with MLCCase schema and external image storage.</p></div>
+            <div class="rec-item"><strong>Singleton Services</strong><p>GeminiService &amp; PDFService for consistent state and API management.</p></div>
+            <div class="rec-item"><strong>Async/Await</strong><p>Modern Swift concurrency for non-blocking API calls with 60s timeout.</p></div>
+        </div>
+        <div class="rec-col">
+            <h4 style="color: var(--blue-light);">UI Layer</h4>
+            <div class="rec-item blue-border"><strong>Multi-Step TabView</strong><p>Page-style case creation with step indicators and context-aware buttons.</p></div>
+            <div class="rec-item blue-border"><strong>Reusable Components</strong><p>CardStyle, SectionHeader, FormField, StatCard &mdash; consistent design.</p></div>
+            <div class="rec-item blue-border"><strong>Custom Tab Bar</strong><p>Floating capsule navigation with matched geometry and spring animations.</p></div>
+        </div>
+    </div>
+    <div class="slide-number">21</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 22 : UI/UX DESIGN                                      -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-21">
+    <h3>Design System</h3>
+    <h2>Theme &amp; Components</h2>
+    <p>A cohesive medical-professional aesthetic with a navy and blue palette, glass-morphic cards, and fluid animations.</p>
+
+    <div class="two-col" style="margin-top: 40px;">
+        <div>
+            <div style="font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px;">Color Palette</div>
+            <div class="palette-row">
+                <div class="palette-swatch"><div class="swatch-box" style="background: rgb(25, 54, 92);"></div><div class="swatch-name">Navy</div></div>
+                <div class="palette-swatch"><div class="swatch-box" style="background: rgb(43, 107, 176);"></div><div class="swatch-name">Blue</div></div>
+                <div class="palette-swatch"><div class="swatch-box" style="background: rgb(173, 216, 255);"></div><div class="swatch-name">Light Blue</div></div>
+                <div class="palette-swatch"><div class="swatch-box" style="background: rgb(34, 197, 94);"></div><div class="swatch-name">Green</div></div>
+                <div class="palette-swatch"><div class="swatch-box" style="background: rgb(239, 68, 68);"></div><div class="swatch-name">Red</div></div>
+                <div class="palette-swatch"><div class="swatch-box" style="background: rgb(234, 179, 8);"></div><div class="swatch-name">Amber</div></div>
+            </div>
+
+            <div style="font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; margin-top: 32px;">Animations</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div style="padding: 14px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 14px; font-weight: 500; color: var(--text);">Spring</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Bouncy, natural feel</div>
+                </div>
+                <div style="padding: 14px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 14px; font-weight: 500; color: var(--text);">Shimmer</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Loading placeholders</div>
+                </div>
+                <div style="padding: 14px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 14px; font-weight: 500; color: var(--text);">Haptics</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Light &amp; medium impact</div>
+                </div>
+                <div style="padding: 14px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 14px; font-weight: 500; color: var(--text);">Geometry</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Matched transitions</div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div style="font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px;">Reusable Components</div>
+            <div style="margin-bottom: 12px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px;">CardStyle</div>
+                <p style="font-size: 12px; margin: 0;">White cards with shadows and rounded corners for content grouping</p>
+            </div>
+            <div style="margin-bottom: 12px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px;">SectionHeader</div>
+                <p style="font-size: 12px; margin: 0;">Styled titles with icons, uppercase tracking for visual hierarchy</p>
+            </div>
+            <div style="margin-bottom: 12px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px;">FormField</div>
+                <p style="font-size: 12px; margin: 0;">Input fields with icons, labels, and dividers for form consistency</p>
+            </div>
+            <div style="margin-bottom: 12px; padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px;">StatCard</div>
+                <p style="font-size: 12px; margin: 0;">Animated statistics display with staggered appearance transitions</p>
+            </div>
+            <div style="padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px;">CaseRow</div>
+                <p style="font-size: 12px; margin: 0;">List item with patient name, serial number, status badge, and date</p>
+            </div>
+        </div>
+    </div>
+    <div class="slide-number">22</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 23 : DATA FLOW                                         -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-22">
+    <h3>End to End</h3>
+    <h2>Data Flow Pipeline</h2>
+    <p>From patient intake to court-ready document &mdash; every step is tracked and persisted.</p>
+
+    <div class="pipeline">
+        <div class="pipeline-node">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="10" r="5" stroke="var(--accent-light)" stroke-width="1.2" fill="none"/><path d="M6 24C6 19 9 16 14 16C19 16 22 19 22 24" stroke="var(--accent-light)" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+            <h4>User Input</h4>
+            <p>Patient data &amp; photo</p>
+        </div>
+        <div class="pipeline-arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round"><animate attributeName="stroke-dasharray" values="0 20;20 0" dur="1.5s" repeatCount="indefinite"/></path></svg></div>
+        <div class="pipeline-node">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4" y="4" width="20" height="20" rx="4" stroke="var(--accent-light)" stroke-width="1.2" fill="none"/><line x1="4" y1="10" x2="24" y2="10" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.3"/><line x1="4" y1="16" x2="24" y2="16" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.3"/><line x1="14" y1="4" x2="14" y2="24" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.3"/></svg>
+            <h4>SwiftData</h4>
+            <p>Persist MLCCase</p>
+        </div>
+        <div class="pipeline-arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round"><animate attributeName="stroke-dasharray" values="0 20;20 0" dur="1.5s" repeatCount="indefinite"/></path></svg></div>
+        <div class="pipeline-node">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="10" stroke="var(--accent-light)" stroke-width="1.2" fill="none"/><path d="M10 14L13 17L18 11" stroke="var(--accent-light)" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+            <h4>Base64 Encode</h4>
+            <p>JPEG 0.8 quality</p>
+        </div>
+        <div class="pipeline-arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round"><animate attributeName="stroke-dasharray" values="0 20;20 0" dur="1.5s" repeatCount="indefinite"/></path></svg></div>
+        <div class="pipeline-node" style="border-color: rgba(13,148,136,0.2);">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="10" stroke="var(--accent)" stroke-width="1.5" fill="rgba(13,148,136,0.08)"/><text x="14" y="17" text-anchor="middle" fill="var(--accent-light)" font-size="7" font-family="Inter" font-weight="600">AI</text></svg>
+            <h4>Gemini API</h4>
+            <p>Forensic analysis</p>
+        </div>
+        <div class="pipeline-arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round"><animate attributeName="stroke-dasharray" values="0 20;20 0" dur="1.5s" repeatCount="indefinite"/></path></svg></div>
+        <div class="pipeline-node">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="6" y="2" width="16" height="24" rx="3" stroke="var(--accent-light)" stroke-width="1.2" fill="none"/><line x1="9" y1="8" x2="19" y2="8" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.3"/><line x1="9" y1="12" x2="17" y2="12" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.3"/></svg>
+            <h4>JSON Parse</h4>
+            <p>Populate fields</p>
+        </div>
+        <div class="pipeline-arrow"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round"><animate attributeName="stroke-dasharray" values="0 20;20 0" dur="1.5s" repeatCount="indefinite"/></path></svg></div>
+        <div class="pipeline-node">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M6 4H20L24 8V26H6V4Z" stroke="var(--accent-light)" stroke-width="1.2" fill="none"/><path d="M20 4V8H24" stroke="var(--accent-light)" stroke-width="1.2"/><text x="15" y="20" text-anchor="middle" fill="var(--accent-light)" font-size="7" font-family="Inter" font-weight="600">PDF</text></svg>
+            <h4>PDF Export</h4>
+            <p>Share &amp; store</p>
+        </div>
+    </div>
+    <div class="slide-number">23</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 24 : SAFETY & PRIVACY                                  -->
+<!-- ============================================================ -->
+<section class="slide" id="slide-23">
+    <h3>Important</h3>
+    <h2>Safety, Privacy &amp; Disclaimer</h2>
+    <p>The AI analysis is designed to assist, never replace, clinical judgment. The doctor retains full authority over every document.</p>
+
+    <div class="steps" style="margin-top: 48px;">
+        <div class="step" style="border-top: 3px solid var(--green);">
+            <div style="margin-bottom: 16px; display: flex; justify-content: center;">
+                <!-- Shield + check -->
+                <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                    <path d="M22 4L6 12V22C6 32 13 39 22 42C31 39 38 32 38 22V12L22 4Z" stroke="var(--green)" stroke-width="1.5" fill="none">
+                        <animate attributeName="opacity" values="0.6;1;0.6" dur="3s" repeatCount="indefinite"/>
+                    </path>
+                    <polyline points="15,22 20,27 29,17" stroke="var(--green)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <animate attributeName="stroke-dasharray" from="0 24" to="24 0" dur="2s" repeatCount="indefinite"/>
+                    </polyline>
+                </svg>
+            </div>
+            <h4>Doctor Oversight</h4>
+            <p>Every AI result can be edited before finalizing. The physician signs off on the complete document.</p>
+        </div>
+        <div class="step" style="border-top: 3px solid var(--blue-light);">
+            <div style="margin-bottom: 16px; display: flex; justify-content: center;">
+                <!-- Lock -->
+                <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                    <rect x="10" y="20" width="24" height="18" rx="4" stroke="var(--blue-light)" stroke-width="1.5" fill="none"/>
+                    <path d="M16 20V14C16 10 18.7 6 22 6C25.3 6 28 10 28 14V20" stroke="var(--blue-light)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="22" cy="29" r="2.5" fill="var(--blue-light)" opacity="0.4">
+                        <animate attributeName="opacity" values="0.3;0.6;0.3" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                    <line x1="22" y1="31" x2="22" y2="35" stroke="var(--blue-light)" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h4>Local-First Privacy</h4>
+            <p>All case data stored locally via SwiftData. No cloud sync. Images use external secure storage.</p>
+        </div>
+        <div class="step" style="border-top: 3px solid var(--purple);">
+            <div style="margin-bottom: 16px; display: flex; justify-content: center;">
+                <!-- Key -->
+                <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                    <circle cx="16" cy="20" r="8" stroke="var(--purple)" stroke-width="1.5" fill="none"/>
+                    <circle cx="16" cy="20" r="3" stroke="var(--purple)" stroke-width="1" fill="none" opacity="0.4"/>
+                    <line x1="24" y1="20" x2="38" y2="20" stroke="var(--purple)" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="34" y1="20" x2="34" y2="26" stroke="var(--purple)" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="38" y1="20" x2="38" y2="26" stroke="var(--purple)" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h4>Secure API Key</h4>
+            <p>Gemini API key stored in device UserDefaults. SecureField UI prevents shoulder-surfing.</p>
+        </div>
+    </div>
+
+    <div style="max-width: 800px; margin-top: 48px; padding: 24px 32px; background: rgba(239,68,68,0.06); border-radius: 16px; border: 1px solid rgba(239,68,68,0.15); text-align: center;">
+        <p style="font-size: 15px; color: var(--text-muted); margin: 0;">
+            <strong style="color: var(--red);">Disclaimer:</strong> This application is an assistive tool for medical professionals. AI-generated analyses should always be verified by qualified physicians before use in legal proceedings.
+        </p>
+    </div>
+    <div class="slide-number">24</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 25 : THANK YOU                                         -->
+<!-- ============================================================ -->
+<section class="slide cta-slide" id="slide-24">
+    <div style="margin-bottom: 24px;">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <rect x="22" y="10" width="20" height="44" rx="4" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity="0.4">
+                <animate attributeName="opacity" values="0.3;0.6;0.3" dur="3s" repeatCount="indefinite"/>
+            </rect>
+            <rect x="10" y="22" width="44" height="20" rx="4" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity="0.4">
+                <animate attributeName="opacity" values="0.3;0.6;0.3" dur="3s" repeatCount="indefinite"/>
+            </rect>
+            <circle cx="32" cy="32" r="26" fill="none" stroke="var(--accent-light)" stroke-width="0.8" stroke-dasharray="4 4" opacity="0.2">
+                <animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="30s" repeatCount="indefinite"/>
+            </circle>
+        </svg>
+    </div>
+    <h3>Thank You</h3>
+    <h2>MLC Wound Analyzer</h2>
+    <p>Transforming forensic wound documentation with AI-powered analysis and instant MLC generation.</p>
+
+    <div class="cta-items">
+        <div class="cta-item">
+            <div class="cta-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="5" width="18" height="14" rx="3" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <path d="M3 8L12 14L21 8" stroke="var(--accent-light)" stroke-width="1.5" fill="none" stroke-linejoin="round">
+                        <animate attributeName="stroke-dasharray" from="0 40" to="40 0" dur="3s" repeatCount="indefinite"/>
+                    </path>
+                </svg>
+            </div>
+            <span>madhavdogra@gmail.com</span>
+        </div>
+        <div class="cta-item">
+            <div class="cta-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <ellipse cx="12" cy="12" rx="4" ry="9" stroke="var(--accent-light)" stroke-width="1" fill="none" opacity="0.4"/>
+                    <line x1="3" y1="9" x2="21" y2="9" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.3"/>
+                    <line x1="3" y1="15" x2="21" y2="15" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.3"/>
+                </svg>
+            </div>
+            <span>madhavdogra.com</span>
+        </div>
+        <div class="cta-item">
+            <div class="cta-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="4" width="18" height="16" rx="3" stroke="var(--accent-light)" stroke-width="1.5" fill="none"/>
+                    <line x1="3" y1="10" x2="21" y2="10" stroke="var(--accent-light)" stroke-width="0.8" opacity="0.3"/>
+                    <rect x="7" y="6" width="4" height="2" rx="1" fill="var(--accent-light)" opacity="0.3"/>
+                    <circle cx="8" cy="15" r="1" fill="var(--accent-light)" opacity="0.4"><animate attributeName="opacity" values="0.2;0.6;0.2" dur="2s" repeatCount="indefinite"/></circle>
+                </svg>
+            </div>
+            <span>iOS &bull; Swift &bull; SwiftUI</span>
+        </div>
+    </div>
+
+    <p style="margin-top: 80px; font-size: 28px; color: var(--text); font-weight: 500;">
+        Photograph. Analyze. Document. &mdash; <em style="color: var(--accent);">In seconds.</em>
+    </p>
+    <div class="slide-number">25</div>
+</section>
+
+<script>
+    const slides = document.querySelectorAll('.slide');
+    const navDotsContainer = document.getElementById('navDots');
+    slides.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+        dot.onclick = () => scrollToSlide(i);
+        navDotsContainer.appendChild(dot);
+    });
+    const navDots = document.querySelectorAll('.nav-dot');
+
+    function scrollToSlide(index) {
+        slides[index].scrollIntoView({ behavior: 'smooth' });
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const index = Array.from(slides).indexOf(entry.target);
+                navDots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+            }
+        });
+    }, { threshold: 0.5 });
+
+    slides.forEach(slide => observer.observe(slide));
+
+    document.addEventListener('keydown', (e) => {
+        const cur = Array.from(navDots).findIndex(d => d.classList.contains('active'));
+        if (['ArrowDown', ' ', 'PageDown', 'ArrowRight'].includes(e.key)) {
+            e.preventDefault();
+            if (cur < slides.length - 1) scrollToSlide(cur + 1);
+        } else if (['ArrowUp', 'PageUp', 'ArrowLeft'].includes(e.key)) {
+            e.preventDefault();
+            if (cur > 0) scrollToSlide(cur - 1);
+        }
+    });
+</script>
+</body>
+</html>

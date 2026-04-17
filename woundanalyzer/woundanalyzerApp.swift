@@ -12,7 +12,8 @@ import SwiftData
 struct woundanalyzerApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self,
+            MLCCase.self,
+            WoundEntry.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 

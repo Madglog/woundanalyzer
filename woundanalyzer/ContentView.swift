@@ -1,61 +1,141 @@
-//
-//  ContentView.swift
-//  woundanalyzer
-//
-//  Created by Madhav Dogra on 13/03/26.
-//
-
 import SwiftUI
 import SwiftData
 
+// MARK: - ContentView (Custom Tab Bar Navigation)
+
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    @State private var selectedTab: Tab = .home
+    @State private var showNewCase = false
+    @Namespace private var tabAnimation
+
+    enum Tab: String, CaseIterable {
+        case home, newCase, history, settings
+
+        var title: String {
+            switch self {
+            case .home: return "Home"
+            case .newCase: return "New"
+            case .history: return "History"
+            case .settings: return "Settings"
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .home: return "house.fill"
+            case .newCase: return "plus.circle.fill"
+            case .history: return "clock.fill"
+            case .settings: return "gearshape.fill"
+            }
+        }
+    }
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
+        ZStack(alignment: .bottom) {
+            // Tab content
+            Group {
+                switch selectedTab {
+                case .home:
+                    HomeView(showNewCase: $showNewCase)
+                case .newCase:
+                    NewCaseView {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                            selectedTab = .home
+                        }
                     }
-                }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
+                case .history:
+                    HistoryView()
+                case .settings:
+                    SettingsView()
                 }
             }
-        } detail: {
-            Text("Select an item")
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            // Custom floating tab bar (hidden during New Case flow)
+            if selectedTab != .newCase {
+                customTabBar
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .background(Color.mlcBackground)
+        .preferredColorScheme(.light)
+        .onChange(of: showNewCase) { _, newValue in
+            if newValue {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                    selectedTab = .newCase
+                }
+                showNewCase = false
+            }
         }
     }
 
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
+    // MARK: - Custom Tab Bar
 
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+    private var customTabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(Tab.allCases, id: \.self) { tab in
+                tabButton(for: tab)
             }
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 24)
+                .fill(.ultraThinMaterial)
+                .shadow(color: Color.black.opacity(0.12), radius: 20, x: 0, y: -4)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 24)
+                .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
+        )
+        .padding(.horizontal, 24)
+        .padding(.bottom, 8)
+    }
+
+    private func tabButton(for tab: Tab) -> some View {
+        Button {
+            let impactFeedback = UIImpactFeedbackGenerator(style: .light)
+            impactFeedback.impactOccurred()
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                selectedTab = tab
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: tab.icon)
+                    .font(.system(size: selectedTab == tab ? 16 : 18, weight: .semibold))
+                    .symbolEffect(.bounce, value: selectedTab == tab)
+
+                if selectedTab == tab {
+                    Text(tab.title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                        .transition(.asymmetric(
+                            insertion: .scale(scale: 0.5).combined(with: .opacity),
+                            removal: .scale(scale: 0.5).combined(with: .opacity)
+                        ))
+                }
+            }
+            .foregroundColor(selectedTab == tab ? .white : .mlcTextSecondary)
+            .padding(.horizontal, selectedTab == tab ? 14 : 10)
+            .padding(.vertical, 10)
+            .background {
+                if selectedTab == tab {
+                    Capsule()
+                        .fill(LinearGradient.mlcPrimary)
+                        .matchedGeometryEffect(id: "tabPill", in: tabAnimation)
+                        .shadow(color: Color.mlcBlue.opacity(0.3), radius: 8, x: 0, y: 2)
+                }
+            }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
     }
 }
 
+// MARK: - Preview
+
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+        .modelContainer(for: [MLCCase.self, WoundEntry.self], inMemory: true)
 }
